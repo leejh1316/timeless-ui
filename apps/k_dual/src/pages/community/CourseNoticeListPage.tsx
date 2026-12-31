@@ -2,11 +2,10 @@ import { useFetchBoardList } from "@src/api/endpoints/community";
 import { useFetchLmsMain } from "@src/api/endpoints/lms";
 import { useFetchMyCourseList } from "@src/api/endpoints/my";
 import { Card } from "@src/components/base/Card";
-import { Page } from "@src/components/layout/Page";
 import CourseSwitcher from "@src/components/widget/CourseSwitcher";
 import { communityPath } from "@src/utils/communityPath";
 import { useParams } from "react-router";
-import CommunityTabs from "./components/CommunityTabs";
+import CommunityLayout from "./components/CommunityLayout";
 import PostList from "./components/PostList";
 
 const CourseNoticeListPage = () => {
@@ -34,30 +33,31 @@ const CourseNoticeListPage = () => {
   return (
     <>
       <title>{`교과공지 - ${lmsData?.courseName ?? "K-dual"}`}</title>
-      <Page.Root>
-        <Page.Header title="커뮤니티" />
-        <div className="animate-rise mt-4">
-          <CommunityTabs active="course" />
-        </div>
-        <Page.Section className="mt-5!">
-          <CourseSwitcher
-            compact
-            courseName={isCourseLoading || isMainLoading ? undefined : (lmsData?.courseName ?? "과목 선택")}
-            activeId={lmsId}
-            getCoursePath={communityPath.courseNoticeList}
-          />
-          <Card.Root className="mt-3 p-2">
-            <PostList
-              items={data?.items}
-              isLoading={isLoading}
-              isError={isError}
-              getPostPath={(id) => communityPath.courseNoticeDetail(lmsId!, boardId, id)}
-              emptyMessage={emptyMessage}
-              errorMessage="교과공지를 불러오지 못했어요. 잠시 후 다시 시도해주세요."
+      <CommunityLayout
+        active="course"
+        filter={
+          <>
+            <p className="text-caption-1 mb-1 font-medium text-text-info">과목</p>
+            <CourseSwitcher
+              compact
+              courseName={isCourseLoading || isMainLoading ? undefined : (lmsData?.courseName ?? "과목 선택")}
+              activeId={lmsId}
+              getCoursePath={communityPath.courseNoticeList}
             />
-          </Card.Root>
-        </Page.Section>
-      </Page.Root>
+          </>
+        }
+      >
+        <Card.Root className="p-2">
+          <PostList
+            items={data?.items}
+            isLoading={isLoading}
+            isError={isError}
+            getPostPath={(id) => communityPath.courseNoticeDetail(lmsId!, boardId, id)}
+            emptyMessage={emptyMessage}
+            errorMessage="교과공지를 불러오지 못했어요. 잠시 후 다시 시도해주세요."
+          />
+        </Card.Root>
+      </CommunityLayout>
     </>
   );
 };

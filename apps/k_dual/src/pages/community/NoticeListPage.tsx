@@ -3,14 +3,13 @@ import { Button } from "@src/components/base/Button";
 import { Card } from "@src/components/base/Card";
 import { Input } from "@src/components/base/Input";
 import { Select } from "@src/components/base/Select";
-import { Page } from "@src/components/layout/Page";
 import { communityPath } from "@src/utils/communityPath";
 import { Pagination } from "@timeless-ui/react";
 import clsx from "clsx";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import CommunityTabs from "./components/CommunityTabs";
+import CommunityLayout from "./components/CommunityLayout";
 import PostList from "./components/PostList";
 
 const DEFAULT_SEARCH_TYPE: NoticeSearchType = "NoticeTitle";
@@ -58,13 +57,11 @@ const NoticeListPage = () => {
   return (
     <>
       <title>공지사항 - K-dual</title>
-      <Page.Root>
-        <Page.Header title="커뮤니티" />
-        <div className="animate-rise mt-4">
-          <CommunityTabs active="notice" />
-        </div>
-        <Page.Section className="mt-5!">
-          <form onSubmit={handleSearch} className="flex items-center gap-2">
+      <CommunityLayout
+        active="notice"
+        filter={
+          // 모바일은 한 줄에 나란히, PC의 좁은 단에서는 세로로 쌓아요.
+          <form onSubmit={handleSearch} className="flex items-center gap-2 md:flex-col md:items-stretch">
             <Select.Root value={typeInput} onValueChange={(value) => setTypeInput(value as NoticeSearchType)}>
               <Select.Trigger size="md" className="shrink-0" aria-label="검색 기준">
                 <Select.Value placeholder="검색 기준" />
@@ -88,64 +85,76 @@ const NoticeListPage = () => {
               onChange={(event) => setKeywordInput(event.target.value)}
               placeholder="검색어를 입력해주세요"
               aria-label="검색어"
-              className="min-w-0 flex-1"
+              className="min-w-0 flex-1 md:flex-none"
             />
-            <Button type="submit" variant="primary" size="md" aria-label="검색" className="w-[42px] min-w-0! shrink-0 px-0!">
+            <Button type="submit" variant="primary" size="md" aria-label="검색" className="w-[42px] min-w-0! shrink-0 px-0! md:w-full">
               <Search size={20} strokeWidth={1.5} aria-hidden />
+              <span className="hidden md:inline">검색</span>
             </Button>
           </form>
+        }
+      >
+        {keyword && (
+          <div className="mb-3 flex items-center justify-between gap-3 rounded-lg bg-bg-regular py-2 pr-2 pl-4">
+            <p className="text-body-2 min-w-0 truncate text-text-sub">
+              <span className="font-semibold text-text-main">{keyword}</span> 검색 결과예요
+            </p>
+            <Button variant="outline" size="xs" onClick={() => updateParams({ type: DEFAULT_SEARCH_TYPE, q: "", page: 1 })}>
+              검색 지우기
+            </Button>
+          </div>
+        )}
 
-          <Card.Root className={clsx("mt-3 p-2 transition-opacity duration-200", isPlaceholderData && "opacity-60")}>
-            {/* 페이지나 검색 조건이 바뀌면 목록이 처음부터 다시 등장하도록 key를 줘요. */}
-            <PostList
-              key={`${searchType}-${keyword}-${page}`}
-              items={items}
-              isLoading={isLoading}
-              isError={isError}
-              getPostPath={communityPath.noticeDetail}
-              emptyMessage={keyword ? "검색 결과를 찾지 못했어요. 다른 검색어로 찾아보세요." : "새 공지사항이 올라오면 여기에 보여드릴게요."}
-              errorMessage="공지사항을 불러오지 못했어요. 잠시 후 다시 시도해주세요."
-            />
-          </Card.Root>
+        <Card.Root className={clsx("p-2 transition-opacity duration-200", isPlaceholderData && "opacity-60")}>
+          {/* 페이지나 검색 조건이 바뀌면 목록이 처음부터 다시 등장하도록 key를 줘요. */}
+          <PostList
+            key={`${searchType}-${keyword}-${page}`}
+            items={items}
+            isLoading={isLoading}
+            isError={isError}
+            getPostPath={communityPath.noticeDetail}
+            emptyMessage={keyword ? "검색 결과를 찾지 못했어요. 다른 검색어로 찾아보세요." : "새 공지사항이 올라오면 여기에 보여드릴게요."}
+            errorMessage="공지사항을 불러오지 못했어요. 잠시 후 다시 시도해주세요."
+          />
+        </Card.Root>
 
-          {totalPages > 1 && (
-            <Pagination.Root
-              // Pagination은 항목 수를 받아서, 서버가 고정한 페이지당 10건으로 환산해요.
-              totalItems={totalPages * 10}
-              itemsPerPage={10}
-              currentPage={page}
-              onPageChange={(nextPage) => {
-                if (nextPage === page) return;
-                updateParams({ type: searchType, q: keyword, page: nextPage });
-                window.scrollTo(0, 0);
-              }}
-              className="mt-5 flex items-center justify-center gap-1"
-            >
-              <Pagination.Prev aria-label="이전 페이지" className={pagerButton}>
-                <ChevronLeft size={16} aria-hidden />
-              </Pagination.Prev>
-              <Pagination.Pages className="flex items-center gap-1">
-                {(item) =>
-                  item.type === "page" ? (
-                    <Pagination.Page
-                      key={item.key}
-                      page={item}
-                      className="pressable h-8 min-w-8 cursor-pointer rounded-full px-2 text-[13px] font-medium text-text-sub tabular-nums hover:bg-bg-regular data-[state=active]:bg-bg-black data-[state=active]:font-semibold data-[state=active]:text-text-white"
-                    />
-                  ) : (
-                    <span key={item.key} className="px-1 text-[13px] text-text-disabled" aria-hidden>
-                      ...
-                    </span>
-                  )
-                }
-              </Pagination.Pages>
-              <Pagination.Next aria-label="다음 페이지" className={pagerButton}>
-                <ChevronRight size={16} aria-hidden />
-              </Pagination.Next>
-            </Pagination.Root>
-          )}
-        </Page.Section>
-      </Page.Root>
+        {totalPages > 1 && (
+          <Pagination.Root
+            // Pagination은 항목 수를 받아서, 서버가 고정한 페이지당 10건으로 환산해요.
+            totalItems={totalPages * 10}
+            itemsPerPage={10}
+            currentPage={page}
+            onPageChange={(nextPage) => {
+              if (nextPage === page) return;
+              updateParams({ type: searchType, q: keyword, page: nextPage });
+              window.scrollTo(0, 0);
+            }}
+            className="mt-5 flex items-center justify-center gap-1"
+          >
+            <Pagination.Prev aria-label="이전 페이지" className={pagerButton}>
+              <ChevronLeft size={16} aria-hidden />
+            </Pagination.Prev>
+            <Pagination.Pages className="flex items-center gap-1">
+              {(item) =>
+                item.type === "page" ? (
+                  <Pagination.Page
+                    key={item.key}
+                    page={item}
+                    className="pressable h-8 min-w-8 cursor-pointer rounded-full px-2 text-[13px] font-medium text-text-sub tabular-nums hover:bg-bg-regular data-[state=active]:bg-bg-black data-[state=active]:font-semibold data-[state=active]:text-text-white"
+                  />
+                ) : (
+                  <span key={item.key} className="px-1 text-[13px] text-text-disabled" aria-hidden>
+                    ...
+                  </span>
+                )
+              }
+            </Pagination.Pages>
+            <Pagination.Next aria-label="다음 페이지" className={pagerButton}>
+              <ChevronRight size={16} aria-hidden />
+            </Pagination.Next>
+          </Pagination.Root>
+        )}
+      </CommunityLayout>
     </>
   );
 };

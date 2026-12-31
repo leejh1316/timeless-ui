@@ -1,200 +1,160 @@
 import { WeeklySchedule } from "@src/api/schema/lms/lms-main";
 import { ProgressStatus } from "@src/api/schema/lms/lms-progress";
-import { Card } from "@src/components/base/Card";
+import { Button } from "@src/components/base/Button";
 import { Label, LabelColor } from "@src/components/base/Label";
-import { IconListItem, IconTile } from "@src/components/base/ListItem";
 import { Skeleton } from "@src/components/base/Skeleton";
-import { Page } from "@src/components/layout/Page";
 import { ProgressStatusEnum, ProgressStatusLabel } from "@src/const/ProgressStatus";
 import { StatusEnum, StatusLabel } from "@src/const/Status";
 import { stagger } from "@src/utils/stagger";
-import { Tabs } from "@timeless-ui/react";
 import clsx from "clsx";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { ArrowRight } from "lucide-react";
+import { useNavigate } from "react-router";
 
-interface CurriculumProps {
+export type WeekFilterKey = "all" | ProgressStatusEnum;
+
+const FILTERS: { key: WeekFilterKey; label: string }[] = [
+  { key: "all", label: "전체" },
+  { key: ProgressStatusEnum.NOT_STARTED, label: ProgressStatusLabel[ProgressStatusEnum.NOT_STARTED] },
+  { key: ProgressStatusEnum.IN_PROGRESS, label: ProgressStatusLabel[ProgressStatusEnum.IN_PROGRESS] },
+  { key: ProgressStatusEnum.COMPLETED, label: ProgressStatusLabel[ProgressStatusEnum.COMPLETED] },
+];
+
+/** 주차와 작성 상태를 한 쌍으로 묶어요. 두 목록은 같은 순서로 내려와요. */
+const pairWeeks = (weekSchedules: WeeklySchedule[] = [], progressStatus: ProgressStatus[] = []) =>
+  weekSchedules.map((schedule, index) => ({ schedule, progress: progressStatus[index] }));
+
+const matches = (filter: WeekFilterKey, progress?: ProgressStatus) => filter === "all" || progress?.status === filter;
+
+interface WeekFilterProps {
+  value: WeekFilterKey;
+  onChange: (value: WeekFilterKey) => void;
+  weekSchedules?: WeeklySchedule[];
+  progressStatus?: ProgressStatus[];
+}
+
+/**
+ * 작성 상태로 주차를 거르는 메뉴. PC에서는 왼쪽 단에 세로로 쌓고, 모바일에서는 가로로 넘기는 칩 줄이 돼요.
+ */
+export const WeekFilter = ({ value, onChange, weekSchedules, progressStatus }: WeekFilterProps) => {
+  const weeks = pairWeeks(weekSchedules, progressStatus);
+  return (
+    <div
+      role="group"
+      aria-label="작성 상태로 거르기"
+      className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] tab:-mx-8 tab:px-8 md:mx-0 md:flex-col md:gap-1 md:overflow-visible md:px-0"
+    >
+      {FILTERS.map((filter) => {
+        const isActive = filter.key === value;
+        return (
+          <Button
+            key={filter.key}
+            aria-pressed={isActive}
+            onClick={() => onChange(filter.key)}
+            className={clsx(
+              "flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] md:h-11 md:justify-between md:rounded-lg md:px-3 md:text-[14px]",
+              isActive ? "bg-bg-black font-semibold text-text-white" : "bg-bg-white font-medium text-text-sub hover:bg-bg-regular md:bg-transparent",
+            )}
+          >
+            {filter.label}
+            <span className={clsx("tabular-nums", isActive ? "text-alpha-white-70" : "text-text-info")}>
+              {weeks.filter((week) => matches(filter.key, week.progress)).length}
+            </span>
+          </Button>
+        );
+      })}
+    </div>
+  );
+};
+
+interface WeekGridProps {
+  lmsId?: number | string;
+  filter: WeekFilterKey;
   weekSchedules?: WeeklySchedule[];
   progressStatus?: ProgressStatus[];
   isLoading?: boolean;
 }
 
-const Curriculum = ({ weekSchedules, progressStatus, isLoading }: CurriculumProps) => {
-  const tabs = useMemo(() => {
-    const tabs: Record<string, { label: string; items: WeeklySchedule[] }> = {
-      all: { label: "전체", items: [] },
-      [ProgressStatusEnum.IN_PROGRESS]: { label: ProgressStatusLabel[ProgressStatusEnum.IN_PROGRESS], items: [] },
-      [ProgressStatusEnum.NOT_STARTED]: { label: ProgressStatusLabel[ProgressStatusEnum.NOT_STARTED], items: [] },
-      [ProgressStatusEnum.COMPLETED]: { label: ProgressStatusLabel[ProgressStatusEnum.COMPLETED], items: [] },
-    };
-
-    if (!weekSchedules || !progressStatus) return tabs;
-
-    tabs["all"].items = weekSchedules;
-    progressStatus.forEach((status, index) => {
-      tabs[status.status].items.push(weekSchedules[index]);
-    });
-
-    return tabs;
-  }, [weekSchedules, progressStatus]);
-
-  const [activeTab, setActiveTab] = useState("all");
-  const listRef = useRef<HTMLDivElement>(null);
-  const [clip, setClip] = useState<{ left: number; right: number }>();
-  // 탭 개수 숫자가 바뀌면 칩 너비도 바뀌어서, 숫자가 바뀔 때와 줄 너비가 바뀔 때 다시 재요.
-  const counts = Object.values(tabs)
-    .map((tab) => tab.items.length)
-    .join();
-  useLayoutEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
-    const measure = () => {
-      const active = list.querySelector<HTMLElement>('[role="tab"][data-active="true"]');
-      if (!active) return;
-      // offsetWidth는 정수로 반올림돼서 끝이 1px 잘릴 수 있어요. 소수점까지 나오는 값으로 재요.
-      const listRect = list.getBoundingClientRect();
-      const activeRect = active.getBoundingClientRect();
-      setClip({ left: activeRect.left - listRect.left, right: listRect.right - activeRect.right });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, [activeTab, counts]);
-
-  return (
-    <Page.Section title="주차별 학습일정" className="mt-10! md:mt-8!">
-      <Tabs.Root value={activeTab} onValueChange={setActiveTab}>
-        {/* 가로 스크롤은 바깥에서 해요. 검은 면의 위치를 Tabs.List 기준으로 재서, 스크롤해도 어긋나지 않아요. */}
-        <div className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] tab:-mx-8 tab:px-8 md:-mx-3 md:px-3">
-          <Tabs.List ref={listRef} className="relative inline-flex gap-2">
-            {Object.entries(tabs).map(([key, tab]) => (
-              <Tabs.Trigger key={key} value={key} className={clsx(chipClassName, "pressable cursor-pointer bg-bg-white text-text-main")}>
-                <ChipLabel label={tab.label} count={tab.items.length} />
-              </Tabs.Trigger>
-            ))}
-            {/*
-              선택 표시는 탭 줄을 검은 면과 흰 글자로 똑같이 한 번 더 그린 층이에요. 선택한 탭 자리만 clip-path로 잘라 보여주고, 자르는 위치를 옮겨서 검은 면이 흰 칩 위를 지나가게 해요.
-              글자를 mix-blend로 반전하면 흰 칩 위의 글자가 더 굵게 그려져서 같은 글자를 두 색으로 따로 그려요.
-            */}
-            <div
-              aria-hidden
-              className="ease-spring-soft pointer-events-none absolute inset-y-0 -inset-x-3 flex gap-2 bg-bg-black px-3 text-text-white transition-[clip-path] duration-500"
-              // 층을 탭 줄보다 좌우로 12px 넓게 깔아요. 첫 탭과 마지막 탭에서 검은 면이 층의 끝과 겹치면, 스프링이 넘칠 때 끝이 잘려 보여요.
-              style={{ clipPath: clip ? `inset(0 ${clip.right + EDGE}px 0 ${clip.left + EDGE}px round 999px)` : "inset(0 100% 0 0)" }}
-            >
-              {Object.entries(tabs).map(([key, tab]) => (
-                <span key={key} className={chipClassName}>
-                  <ChipLabel label={tab.label} count={tab.items.length} />
-                </span>
-              ))}
-            </div>
-          </Tabs.List>
-        </div>
-
-        <Card.Root className="mt-3 p-2">
-          {Object.entries(tabs).map(([key, tab]) => (
-            <Tabs.Content key={key} value={key}>
-              <CurriculumList isLoading={isLoading!} weekSchedules={tab.items} progressStatus={progressStatus!} />
-            </Tabs.Content>
-          ))}
-        </Card.Root>
-      </Tabs.Root>
-    </Page.Section>
-  );
-};
-
-/** 선택 표시 층이 탭 줄 밖으로 나가는 좌우 폭(px). `-inset-x-3`, `px-3`과 같은 값이에요. */
-const EDGE = 12;
-const chipClassName = "flex h-9 shrink-0 items-center rounded-full px-3 text-[13px] font-regular whitespace-nowrap";
-const ChipLabel = ({ label, count }: { label: string; count: number }) => (
-  <>
-    {label}&nbsp;<span className="tabular-nums opacity-70">{count}</span>
-  </>
-);
-
-interface CurriculumListProps {
-  isLoading: boolean;
-  weekSchedules: WeeklySchedule[];
-  progressStatus: ProgressStatus[];
-}
-const CurriculumListSkeletons = () => (
-  <div>
-    {[...Array(5)].map((_, i) => (
-      <div key={i} className="flex h-16 items-center gap-3 px-2">
-        <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
-        <div className="min-w-0 flex-1">
-          <Skeleton className="mb-1.5 h-5 w-1/2" />
-          <Skeleton className="h-4 w-1/3" />
-        </div>
-      </div>
-    ))}
-  </div>
-);
-const CurriculumList = ({ isLoading, weekSchedules, progressStatus }: CurriculumListProps) => {
+/** 주차를 카드로 늘어놓은 그리드. 480px 이상에서 2열이에요. 카드를 누르면 그 주차의 학습활동서를 열어요. */
+export const WeekGrid = ({ lmsId, filter, weekSchedules, progressStatus, isLoading }: WeekGridProps) => {
   if (isLoading) {
-    return <CurriculumListSkeletons />;
+    return (
+      <div className="grid gap-3 min-[480px]:grid-cols-2">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <Skeleton key={i} className="h-[132px] rounded-xl" />
+        ))}
+      </div>
+    );
   }
-  if (weekSchedules.length === 0) {
-    return <p className="text-body-2 animate-fade-in px-5 py-16 text-center text-text-sub">여기에 해당하는 주차가 아직 없어요.</p>;
+
+  const weeks = pairWeeks(weekSchedules, progressStatus).filter((week) => matches(filter, week.progress));
+  if (weeks.length === 0) {
+    return <p className="text-body-2 animate-fade-in rounded-xl bg-bg-regular px-5 py-16 text-center text-text-sub">여기에 해당하는 주차가 아직 없어요.</p>;
   }
 
   return (
-    <ul>
-      {weekSchedules.map((weekSchedule, index) => (
+    // 필터를 바꾸면 카드가 처음부터 다시 등장하도록 key를 줘요.
+    <ul key={filter} className="grid gap-3 min-[480px]:grid-cols-2">
+      {weeks.map(({ schedule, progress }, index) => (
         // 처음 몇 개만 차례로 등장시켜요. 뒤쪽 주차까지 지연하면 스크롤했을 때 늦게 나타나요.
-        <li key={weekSchedule.week} className="animate-rise" style={stagger(Math.min(index, 8))}>
-          <CurriculumItem weekSchedule={weekSchedule} progressStatus={progressStatus[Number(weekSchedule.week) - 1]} />
+        <li key={schedule.week} className="animate-rise" style={stagger(Math.min(index, 8))}>
+          <WeekCard lmsId={lmsId ?? progress?.courseId} schedule={schedule} progress={progress} />
         </li>
       ))}
     </ul>
   );
 };
 
-interface CurriculumItemProps {
-  weekSchedule: WeeklySchedule;
-  progressStatus: ProgressStatus;
-}
 const progressColor: Record<ProgressStatusEnum, LabelColor> = {
   [ProgressStatusEnum.NOT_STARTED]: "danger",
   [ProgressStatusEnum.IN_PROGRESS]: "warning",
   [ProgressStatusEnum.COMPLETED]: "primary",
 };
-const CurriculumItem = ({ weekSchedule, progressStatus }: CurriculumItemProps) => {
-  const params = useParams<{ id: string }>();
-  const navigate = useNavigate();
 
-  const isCurrentWeek = weekSchedule.status === StatusEnum.IN_PROGRESS;
-  const isNotStarted = weekSchedule.status === StatusEnum.NOT_STARTED;
+interface WeekCardProps {
+  lmsId?: number | string;
+  schedule: WeeklySchedule;
+  progress?: ProgressStatus;
+}
+const WeekCard = ({ lmsId, schedule, progress }: WeekCardProps) => {
+  const navigate = useNavigate();
+  const isCurrentWeek = schedule.status === StatusEnum.IN_PROGRESS;
+  const isNotStarted = schedule.status === StatusEnum.NOT_STARTED;
+  const isWritten = progress?.status === ProgressStatusEnum.COMPLETED;
 
   return (
-    <IconListItem
-      onClick={() => navigate(`/learning-log/${params?.id ?? progressStatus.courseId}/detail/${weekSchedule.week}`, { viewTransition: true })}
-      icon={
-        <IconTile
-          className={clsx({
-                        "bg-purple-50! text-purple-900!": !isCurrentWeek && weekSchedule.isEvaluation,
-            "bg-brand-main! text-text-white!": isCurrentWeek,
-          })}
-        >
-          {weekSchedule.week}주
-        </IconTile>
-      }
-      title={weekSchedule.title}
-      description={
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span>{weekSchedule.period.replace(/-/g, ".")}</span>
-          <span className="flex gap-1">
-            {isCurrentWeek && <Label color="info">{StatusLabel[StatusEnum.IN_PROGRESS]}</Label>}
-            {isNotStarted && <Label color="default">{StatusLabel[StatusEnum.NOT_STARTED]}</Label>}
-            {/* 아직 시작하지 않은 주차는 작성 상태를 보여주지 않아요. */}
-            {!isNotStarted && <Label color={progressColor[progressStatus.status]}>{ProgressStatusLabel[progressStatus.status]}</Label>}
-            {weekSchedule.isEvaluation && <Label color="secondary">수행평가</Label>}
-          </span>
+    <Button
+      aria-current={isCurrentWeek ? "true" : undefined}
+      onClick={() => navigate(`/learning-log/${lmsId}/detail/${schedule.week}`, { viewTransition: true })}
+      className={clsx(
+        "shadow-icon-card group flex h-full min-h-[132px] w-full flex-col rounded-xl bg-bg-white p-4 text-left [--press-scale:0.98] hover:bg-bg-light",
+        // 지금 주차만 브랜드 테두리로 구분해요.
+        isCurrentWeek && "ring-2 ring-brand-main",
+      )}
+    >
+      <span className="flex w-full items-center justify-between gap-2">
+        <span className={clsx("text-[13px] font-semibold tabular-nums", isCurrentWeek ? "text-text-brand" : "text-text-info")}>
+          {schedule.week}주차{isCurrentWeek && ` · ${StatusLabel[StatusEnum.IN_PROGRESS]}`}
         </span>
-      }
-    />
+        <span className="flex shrink-0 gap-1">
+          {schedule.isEvaluation && <Label color="secondary">수행평가</Label>}
+          {/* 아직 시작하지 않은 주차는 작성 상태 대신 미진행을 보여줘요. */}
+          {isNotStarted ? (
+            <Label color="default">{StatusLabel[StatusEnum.NOT_STARTED]}</Label>
+          ) : (
+            progress && <Label color={progressColor[progress.status]}>{ProgressStatusLabel[progress.status]}</Label>
+          )}
+        </span>
+      </span>
+
+      <span className="mt-2 line-clamp-2 text-[15px] leading-[1.4] font-semibold break-keep text-text-main">{schedule.title}</span>
+
+      <span className="mt-auto flex w-full items-end justify-between gap-2 pt-3">
+        <span className="text-caption-2 text-text-info tabular-nums">{schedule.period.replace(/-/g, ".")}</span>
+        <span className="flex shrink-0 items-center gap-0.5 text-[13px] font-medium text-text-sub group-hover:text-text-main">
+          {isWritten ? "보기" : "쓰기"}
+          <ArrowRight size={14} className="ease-spring transition-transform duration-300 group-hover:translate-x-0.5" />
+        </span>
+      </span>
+    </Button>
   );
 };
-
-export default Curriculum;
