@@ -14,8 +14,14 @@ interface MyCourseWidgetProps extends CardProps {
   defaultCourseData?: MyCourseListSchema;
   title?: string;
   onNavigate?: (courseId: number | string) => void;
+  /**
+   * 과목을 눌렀을 때 이동할 경로.
+   * @defaultValue 과목의 학습일지 경로(`/learning-log/{lmsId}`)
+   */
+  getCoursePath?: (courseId: number) => string;
 }
-const MyCourseWidget = ({ defaultCourseData, title = "수강 내역", className, onNavigate, ...props }: MyCourseWidgetProps) => {
+const defaultCoursePath = (courseId: number) => `/learning-log/${courseId}`;
+const MyCourseWidget = ({ defaultCourseData, title = "수강 내역", className, onNavigate, getCoursePath = defaultCoursePath, ...props }: MyCourseWidgetProps) => {
   const [selectedSemester, setSelectedSemester] = useState<string | null>(defaultCourseData?.semesterList[0]?.value ?? null);
   const { data, isLoading } = useFetchMyCourseList(selectedSemester ? { sTermNo: selectedSemester, sordertype: "ASC" } : undefined);
 
@@ -62,7 +68,7 @@ const MyCourseWidget = ({ defaultCourseData, title = "수강 내역", className,
             </div>
           ))
         ) : courseList.length > 0 ? (
-          courseList.map((course: Course) => <CourseItem key={course.lmsId} course={course} onNavigate={onNavigate} />)
+          courseList.map((course: Course) => <CourseItem key={course.lmsId} course={course} onNavigate={onNavigate} getCoursePath={getCoursePath} />)
         ) : (
           <div className="py-10 text-center text-sm text-gray-500">수강 내역이 없습니다.</div>
         )}
@@ -74,14 +80,15 @@ const MyCourseWidget = ({ defaultCourseData, title = "수강 내역", className,
 interface CourseItemProps {
   course: Course;
   onNavigate?: (courseId: number | string) => void;
+  getCoursePath: (courseId: number) => string;
 }
-const CourseItem = ({ course, onNavigate }: CourseItemProps) => {
+const CourseItem = ({ course, onNavigate, getCoursePath }: CourseItemProps) => {
   const navigate = useNavigate();
   return (
     <Button
       asChild
       onClick={() => {
-        navigate(`/learning-log/${course.lmsId}`, { viewTransition: true });
+        navigate(getCoursePath(course.lmsId), { viewTransition: true });
         onNavigate?.(course.lmsId);
       }}
     >

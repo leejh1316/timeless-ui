@@ -29,6 +29,8 @@ type WeeklySchedule = {
 };
 interface LmsMain {
   courseName: string;
+  /** 교과공지 게시판 id. 강의실 왼쪽 메뉴의 교과공지 링크에서 읽어요. 메뉴에 교과공지가 없으면 빈 문자열이에요. */
+  noticeBoardId: string;
   semesterList: Semester[];
   courseInfo: CourseInfo;
   progressInfo: ProgressInfo;
@@ -37,6 +39,14 @@ interface LmsMain {
 }
 const LMS_MAIN_SCHEMA: ScrapeSchema<LmsMain> = {
   courseName: "#k_wrap_class > div.k_container.class > div.k_right_class > div.k_cnt_top > div.k_cnt_tit > h2",
+  noticeBoardId: {
+    selector: ".k_class_lnb",
+    transform: (el) => {
+      const link = Array.from(el?.querySelectorAll(".lnbSub a") ?? []).find((a) => a.textContent?.trim() === "교과공지");
+      // "/BBS/Board/List/S76129C746804" -> "S76129C746804"
+      return link?.getAttribute("href")?.split("/").pop() ?? "";
+    },
+  },
   semesterList: {
     listItem: "#SelectTermLT option",
 

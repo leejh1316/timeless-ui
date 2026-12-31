@@ -40,7 +40,7 @@ const DashboardPage = () => {
                   courseId={courseData?.courseList[0]?.lmsId}
                 />
                 <MyCourseWidget className="min-h-[330px]" defaultCourseData={courseData} />
-                <NoticeWidget noticeList={homeData?.noticeList ?? []} viewAllLink="/notices" />
+                <NoticeWidget noticeList={homeData?.noticeList ?? []} viewAllLink="/community" />
               </div>
               <div className="flex flex-col gap-4 md:gap-6">
                 <div className="sticky top-6 h-fit">

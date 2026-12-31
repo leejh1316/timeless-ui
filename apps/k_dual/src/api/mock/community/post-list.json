@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "id": "1471",
+      "title": "2026학년도 겨울계절학기 현장훈련(OJT)시간표 제출 안내",
+      "author": "연구원",
+      "regDate": "2026-12-14",
+      "views": "83",
+      "isRead": true,
+      "isPinned": true,
+      "hasFile": true
+    },
+    {
+      "id": "1473",
+      "title": "[컴퓨터전자공학과] 2026학년도 겨울계절학기 OJT 교과목 NCS 매핑표",
+      "author": "연구원",
+      "regDate": "2026-12-17",
+      "views": "82",
+      "isRead": false,
+      "isPinned": false,
+      "hasFile": true
+    },
+    {
+      "id": "1414",
+      "title": "2026학년도 여름계절학기 도제식현장교육훈련(OJT) 학습기업 점검표 제출안내",
+      "author": "연구원",
+      "regDate": "2026-07-14",
+      "views": "83",
+      "isRead": true,
+      "isPinned": false,
+      "hasFile": false
+    }
+  ],
+  "currentPage": 1,
+  "totalPages": 3
+}
