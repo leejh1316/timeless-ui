@@ -5,6 +5,7 @@ export const QUERY_KEY = {
   LMS_MAIN: "lmsMain",
   LMS_LEARNING_DETAIL: "lmsLearningDetail",
   LMS_PROGRESS: "lmsProgress",
+  LMS_FINAL_RESULT: "lmsFinalResult",
   COMMUNITY_NOTICE_LIST: "communityNoticeList",
   COMMUNITY_NOTICE_DETAIL: "communityNoticeDetail",
   COMMUNITY_NOTICE_FILES: "communityNoticeFiles",

@@ -7,6 +7,7 @@ import { LMS_MAIN_SCHEMA, LmsMain } from "../schema/lms/lms-main";
 import { LMS_LEARNING_DETAIL_SCHEMA, LmsLearningDetail } from "../schema/lms/lms-detail";
 import { parseHtml } from "@src/utils/parseHtml";
 import { LMS_PROGRESS_SCHEMA, LmsProgress } from "../schema/lms/lms-progress";
+import { FinalResultFieldName, FinalResultFileGroup, LMS_FINAL_RESULT_SCHEMA, LmsFinalResult } from "../schema/lms/lms-final-result";
 import { devLog } from "@src/utils/common";
 import { keepPreviousData, QueryFilters, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ProgressStatusEnum } from "@src/const/ProgressStatus";
@@ -14,6 +15,7 @@ import { ProgressStatusEnum } from "@src/const/ProgressStatus";
 import lmsDetailMock from "../mock/lms/lms-detail.json";
 import lmsMainMock from "../mock/lms/lms-main.json";
 import lmsProgressMock from "../mock/lms/lms-progress.json";
+import lmsFinalResultMock from "../mock/lms/lms-final-result.json";
 import { getMockMode } from "@src/config/mock";
 
 const mockLmsMain = async (): Promise<LmsMain> => {
@@ -35,6 +37,7 @@ const lmsQueryKey = {
   main: (lmsId: number | string) => [QUERY_KEY.LMS_MAIN, String(lmsId)],
   progress: (lmsId: number | string) => [QUERY_KEY.LMS_PROGRESS, String(lmsId)],
   learningDetail: (lmsId: number | string, week: number | string) => [QUERY_KEY.LMS_LEARNING_DETAIL, String(lmsId), String(week)],
+  finalResult: (lmsId: number | string) => [QUERY_KEY.LMS_FINAL_RESULT, String(lmsId)],
 };
 
 // ====================  LMS 메인 페이지 조회 ====================
@@ -247,5 +250,123 @@ export const useLmsFileDelete = () => {
       context?.previousDetails.forEach(([queryKey, data]) => queryClient.setQueryData(queryKey, data));
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: [QUERY_KEY.LMS_LEARNING_DETAIL] }),
+  });
+};
+
+// ====================  LMS 최종결과물(프로젝트결과물) 조회 ====================
+export interface FinalResultPayload {
+  lmsId: number | string;
+}
+const getFinalResult = async (payload: FinalResultPayload): Promise<LmsFinalResult> => {
+  try {
+    if (getMockMode()) {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      return lmsFinalResultMock as LmsFinalResult;
+    }
+    const response = await api.get<string>(`LMS/LectureRoom/CourseProgressReportStudent/${payload.lmsId}`);
+    const data = parseHtml(response.data, LMS_FINAL_RESULT_SCHEMA);
+    devLog("LMS Final Result Data Fetched:", data);
+    return data;
+  } catch (error) {
+    throw new Error("최종결과물 정보를 불러오는데 실패했습니다.");
+  }
+};
+export const useFetchLmsFinalResult = makeQueryApi((payload: FinalResultPayload, enable: boolean = true) => getFinalResult(payload), {
+  queryKey: (payload) => lmsQueryKey.finalResult(payload.lmsId),
+  config: (_, enable) => ({
+    enabled: enable,
+  }),
+});
+
+// ====================  LMS 최종결과물 저장 ====================
+interface FinalResultSaveGroup {
+  /** 조회한 그룹 상태를 그대로 넘겨요. */
+  group: FinalResultFileGroup;
+  /** 새로 올릴 파일. 없으면 이 그룹은 그대로 둬요. */
+  file?: File | null;
+}
+interface FinalResultSavePayload {
+  lmsId: number | string;
+  week: number | string;
+  studyInningNo: number | string;
+  attachment: FinalResultSaveGroup;
+  report: FinalResultSaveGroup;
+  /** 업로드 진행률(0~100)을 받아요. */
+  onProgress?: (percent: number) => void;
+}
+const appendFinalResultGroup = (formData: FormData, fieldName: FinalResultFieldName, { group, file }: FinalResultSaveGroup) => {
+  formData.append(fieldName, group.fileGroupNo);
+  if (file) {
+    formData.append(fieldName, file);
+    return;
+  }
+  // 올린 파일이 없는 그룹은 원래 페이지에 파일 입력이 있어서, 브라우저가 빈 파일 파트를 함께 보내요. 같은 모양으로 맞춰요.
+  if (!group.file) {
+    formData.append(fieldName, new Blob([], { type: "application/octet-stream" }), "");
+  }
+};
+const finalResultSave = async (payload: FinalResultSavePayload) => {
+  if (getMockMode()) {
+    return;
+  }
+  const formData = new FormData();
+  appendFinalResultGroup(formData, "fileGroupAttatch", payload.attachment);
+  appendFinalResultGroup(formData, "fileGroupReport", payload.report);
+  formData.append("studyInningNo", payload.studyInningNo.toString());
+
+  let html: string;
+  try {
+    const response = await api.post<string>(`LMS/LectureRoom/CourseProgressReportStudent/${payload.lmsId}?Week=${payload.week}`, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+      // 큰 파일은 기본 타임아웃(20초) 안에 올라가지 않아요.
+      timeout: 0,
+      onUploadProgress: (event) => {
+        if (event.total) payload.onProgress?.(Math.round((event.loaded / event.total) * 100));
+      },
+    });
+    html = response.data;
+  } catch (error) {
+    throw new Error("최종결과물 저장에 실패했습니다.");
+  }
+  // 서버는 실패해도 200으로 페이지를 돌려주고, 사유를 #errorMsg에 담아요.
+  const errorMessage =
+    typeof html === "string" ? new DOMParser().parseFromString(html, "text/html").querySelector("#errorMsg")?.getAttribute("value") : "";
+  if (errorMessage) {
+    throw new Error(errorMessage);
+  }
+};
+export const useLmsFinalResultSave = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: FinalResultSavePayload) => finalResultSave(payload),
+    // 재조회가 끝날 때까지 pending을 유지해서, 새 fileGroupNo를 받기 전에 다시 저장되지 않게 해요.
+    onSettled: (_data, _error, payload) => queryClient.invalidateQueries({ queryKey: lmsQueryKey.finalResult(payload.lmsId) }),
+  });
+};
+
+// ====================  LMS 최종결과물 파일 삭제 ====================
+export const useLmsFinalResultFileDelete = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (fileId: number | string) => lmsFileDelete(fileId),
+    onMutate: async (fileId) => {
+      const filter: QueryFilters = { queryKey: [QUERY_KEY.LMS_FINAL_RESULT] };
+      await queryClient.cancelQueries(filter);
+
+      const previous = queryClient.getQueriesData<LmsFinalResult>(filter);
+      const removeFile = (group: FinalResultFileGroup): FinalResultFileGroup =>
+        group.file?.fileId === String(fileId) ? { ...group, file: null } : group;
+      queryClient.setQueriesData<LmsFinalResult>(filter, (old) =>
+        old ? { ...old, attachment: removeFile(old.attachment), report: removeFile(old.report) } : old,
+      );
+
+      return { previous };
+    },
+    onError: (_error, _fileId, context) => {
+      context?.previous.forEach(([queryKey, data]) => queryClient.setQueryData(queryKey, data));
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [QUERY_KEY.LMS_FINAL_RESULT] }),
   });
 };
