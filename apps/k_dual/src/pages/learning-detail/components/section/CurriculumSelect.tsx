@@ -8,12 +8,13 @@ interface CurriculumSelectProps {
 }
 const CurriculumSelect = ({ traningData }: CurriculumSelectProps) => {
   const params = useParams<{ id: string; week: string }>();
-  const defaultCurriculum = traningData.inningList.find((inning) => inning.isSelected);
   const navigate = useNavigate();
   return (
     <Select.Root
-      defaultValue={defaultCurriculum?.value}
+      value={params.week}
       onValueChange={(value) => {
+        // Select는 선택된 항목을 다시 누르면 null로 선택을 해제해요. 여기서는 현재 주차를 유지해요.
+        if (typeof value !== "string" || value === params.week) return;
         navigate(`/learning-log/${params.id}/detail/${value}`, { viewTransition: true });
       }}
     >

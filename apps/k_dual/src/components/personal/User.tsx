@@ -40,9 +40,10 @@ interface UserDetailProps {
 }
 const UserDetail = ({ userDetail, loading }: UserDetailProps) => {
   const navigate = useNavigate();
-  const { mutateAsync: logout, isPending } = useLogoutMutation();
-  const handleLogout = async () => {
-    await logout();
+  const { mutate: logout, isPending } = useLogoutMutation();
+  const handleLogout = () => {
+    // 로그아웃 응답을 기다리지 않고 바로 이동해요. 실패하면 훅에서 로그인 상태를 되돌려요.
+    logout();
     navigate("/login", { replace: true });
   };
   return (

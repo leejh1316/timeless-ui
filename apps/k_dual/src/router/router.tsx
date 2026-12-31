@@ -2,6 +2,7 @@ import App from "@src/App";
 import RouteGuard from "@src/components/auth/RouteGuard";
 import AppProcess from "@src/pages/AppProcess";
 import DashboardPage from "@src/pages/dashboard/DashboardPage";
+import ErrorPage from "@src/pages/error/ErrorPage";
 import LearningDetail from "@src/pages/learning-detail/LearningDetail";
 import LearningLog from "@src/pages/learning-log/LearningLog";
 import LoginPage from "@src/pages/login/LoginPage";
@@ -25,6 +26,7 @@ export const PAGE_ROUTES: {} = {} as const;
 export const routes: RouteObject[] = [
   {
     element: <App />,
+    errorElement: <ErrorPage />,
     children: [
       {
         path: "/",

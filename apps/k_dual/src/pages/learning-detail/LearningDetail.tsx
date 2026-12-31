@@ -1,5 +1,6 @@
 import { useFetchLmsLearningDetail } from "@src/api/endpoints/lms";
 import { Button } from "@src/components/base/Button";
+import { Skeleton } from "@src/components/base/Skeleton";
 import { Page } from "@src/components/layout/Page";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate, useParams } from "react-router";
@@ -13,12 +14,13 @@ import TrainingInfo from "./components/section/TrainingInfo";
 const LearningDetail = () => {
   const navigate = useNavigate();
   const params = useParams<{ id: string; week: string }>();
-  const { data, isSuccess, isLoading, isFetching, dataUpdatedAt } = useFetchLmsLearningDetail({
+  const { data, isPlaceholderData } = useFetchLmsLearningDetail({
     lmsId: params.id!,
     week: params.week!,
   });
 
-  if (isFetching) return <LearningDetailSkeleton />;
+  // 주차를 바꾸는 동안 data는 이전 주차의 값이에요. 훈련 목록은 주차와 무관해서 그대로 쓰고, 나머지는 새 데이터가 올 때까지 비워둬요.
+  const detail = isPlaceholderData ? undefined : data;
 
   return (
     <>
@@ -38,36 +40,33 @@ const LearningDetail = () => {
               <h2 className="ml-3 text-xl font-bold md:text-2xl">학습활동서 작성</h2>
             </div>
             <div className="w-full min-w-0">
-              {isSuccess && <CurriculumSelect traningData={data.trainingInfo} />}
+              {data ? <CurriculumSelect traningData={data.trainingInfo} /> : <Skeleton className="h-10 w-full rounded-xl" />}
             </div>
           </Page.Content>
         </Page.Section>
-        {isSuccess && (
-          <Page.Section>
-            <Page.Content className="flex flex-col gap-6 md:grid md:grid-cols-[7fr_3fr] md:gap-x-6">
-              <div className="flex min-w-0 flex-col gap-y-4 md:gap-y-6">
-                <EditForm
-                  key={`${params.id}-${params.week}`}
-                  activityFormData={data.activityForm}
-                  file={data.file}
-                  fileGroupNo={data.fileGroupNo}
-                  studyInningNo={data.studyInningNo}
-                  status={data.status}
-                />
-              </div>
-              <div className="flex min-w-0 flex-col gap-y-4 md:gap-y-6">
-                <TrainingInfo
-                  ncsInfo={data.ncsInfo}
-                  title={data.trainingInfo.title}
-                  status={data.status}
-                  periodInfo={data.periodInfo}
-                />
-                <TaskFeedback taskFeedbackMessage={data.activityForm.feedback} />
-                <Feedback feedbackData={data.feedbacks} />
-              </div>
-            </Page.Content>
-          </Page.Section>
-        )}
+        <Page.Section>
+          <Page.Content className="flex flex-col gap-6 md:grid md:grid-cols-[7fr_3fr] md:gap-x-6">
+            <div className="flex min-w-0 flex-col gap-y-4 md:gap-y-6">
+              <EditForm key={`${params.id}-${params.week}`} detail={detail} />
+            </div>
+            <div className="flex min-w-0 flex-col gap-y-4 md:gap-y-6">
+              {detail ? (
+                <>
+                  <TrainingInfo
+                    ncsInfo={detail.ncsInfo}
+                    title={detail.trainingInfo.title}
+                    status={detail.status}
+                    periodInfo={detail.periodInfo}
+                  />
+                  <TaskFeedback taskFeedbackMessage={detail.activityForm.feedback} />
+                  <Feedback feedbackData={detail.feedbacks} />
+                </>
+              ) : (
+                <LearningDetailSkeleton />
+              )}
+            </div>
+          </Page.Content>
+        </Page.Section>
       </Page.Root>
     </>
   );

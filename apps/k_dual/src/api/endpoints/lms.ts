@@ -8,7 +8,8 @@ import { LMS_LEARNING_DETAIL_SCHEMA, LmsLearningDetail } from "../schema/lms/lms
 import { parseHtml } from "@src/utils/parseHtml";
 import { LMS_PROGRESS_SCHEMA, LmsProgress } from "../schema/lms/lms-progress";
 import { devLog } from "@src/utils/common";
-import { keepPreviousData, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, QueryFilters, useMutation, useQueryClient } from "@tanstack/react-query";
+import { ProgressStatusEnum } from "@src/const/ProgressStatus";
 
 import lmsDetailMock from "../mock/lms/lms-detail.json";
 import lmsMainMock from "../mock/lms/lms-main.json";
@@ -26,6 +27,14 @@ const mockLmsLearningDetail = async (): Promise<LmsLearningDetail> => {
 const mockLmsProgress = async (): Promise<LmsProgress> => {
   await new Promise((resolve) => setTimeout(resolve, 1000));
   return lmsProgressMock as LmsProgress;
+};
+
+// lmsId는 라우트 파라미터(string)와 강의 목록(number) 양쪽에서 들어와요.
+// 타입이 다르면 같은 과목인데도 캐시가 갈려서 다시 로딩되므로, 키에서는 문자열로 통일해요.
+const lmsQueryKey = {
+  main: (lmsId: number | string) => [QUERY_KEY.LMS_MAIN, String(lmsId)],
+  progress: (lmsId: number | string) => [QUERY_KEY.LMS_PROGRESS, String(lmsId)],
+  learningDetail: (lmsId: number | string, week: number | string) => [QUERY_KEY.LMS_LEARNING_DETAIL, String(lmsId), String(week)],
 };
 
 // ====================  LMS 메인 페이지 조회 ====================
@@ -47,7 +56,7 @@ const main = async (payload: MainPayload): Promise<LmsMain> => {
 };
 
 export const useFetchLmsMain = makeQueryApi((payload: MainPayload, enable: boolean = true) => main(payload), {
-  queryKey: (payload) => [QUERY_KEY.LMS_MAIN, payload.id],
+  queryKey: (payload) => lmsQueryKey.main(payload.id),
   config: (_, enable) => ({
     enabled: enable,
   }),
@@ -73,7 +82,7 @@ const learningDetail = async (payload: LearningDetailPayload): Promise<LmsLearni
 };
 
 export const useFetchLmsLearningDetail = makeQueryApi((payload: LearningDetailPayload, enable: boolean = true) => learningDetail(payload), {
-  queryKey: (payload) => [QUERY_KEY.LMS_LEARNING_DETAIL, payload.lmsId, payload.week],
+  queryKey: (payload) => lmsQueryKey.learningDetail(payload.lmsId, payload.week),
   config: (_, enable) => ({
     enabled: enable,
     placeholderData: keepPreviousData,
@@ -98,7 +107,7 @@ const getLmsProgress = async (payload: LmsProgressPayload) => {
   }
 };
 export const useFetchLmsProgress = makeQueryApi((payload: LmsProgressPayload, enable: boolean = true) => getLmsProgress(payload), {
-  queryKey: (payload) => [QUERY_KEY.LMS_PROGRESS, payload.lmsId],
+  queryKey: (payload) => lmsQueryKey.progress(payload.lmsId),
   config: (_, enable) => ({
     enabled: enable,
   }),
@@ -141,17 +150,61 @@ const lmsSave = async (payload: LmsSavePayload) => {
     throw new Error("LMS 학습활동서 저장에 실패했습니다.");
   }
 };
+// 서버 판정 규칙: 내용이 250자 이상이고 소감이 있으면 작성완료, 그 외에는 부분작성이에요.
+const COMPLETED_MIN_CONTENT_LENGTH = 250;
+const guessProgressStatus = (payload: LmsSavePayload): ProgressStatusEnum => {
+  const hasImpression = payload.impression.trim().length > 0;
+  if (payload.trContent.length >= COMPLETED_MIN_CONTENT_LENGTH && hasImpression) return ProgressStatusEnum.COMPLETED;
+  return ProgressStatusEnum.IN_PROGRESS;
+};
+
 export const useLmsSave = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: LmsSavePayload) => lmsSave(payload),
-    onSuccess: async (_, payload) => {
-      await queryClient.invalidateQueries({
-        queryKey: [QUERY_KEY.LMS_LEARNING_DETAIL, payload.lmsId, payload.week],
-      });
-      await queryClient.invalidateQueries({ queryKey: [QUERY_KEY.LMS_MAIN] });
-      await queryClient.invalidateQueries({ queryKey: [QUERY_KEY.LMS_PROGRESS] });
+    onMutate: async (payload) => {
+      const detailKey = lmsQueryKey.learningDetail(payload.lmsId, payload.week);
+      const progressFilter: QueryFilters = { queryKey: lmsQueryKey.progress(payload.lmsId) };
+      await Promise.all([queryClient.cancelQueries({ queryKey: detailKey }), queryClient.cancelQueries(progressFilter)]);
+
+      const previousDetail = queryClient.getQueryData<LmsLearningDetail>(detailKey);
+      const previousProgress = queryClient.getQueriesData<LmsProgress>(progressFilter);
+
+      if (previousDetail) {
+        queryClient.setQueryData<LmsLearningDetail>(detailKey, {
+          ...previousDetail,
+          activityForm: {
+            ...previousDetail.activityForm,
+            date: payload.inDate,
+            content: payload.trContent,
+            impression: payload.impression,
+          },
+        });
+      }
+      const status = guessProgressStatus(payload);
+      queryClient.setQueriesData<LmsProgress>(progressFilter, (old) =>
+        old
+          ? {
+              ...old,
+              progress: old.progress.map((item) => (item.week === Number(payload.week) ? { ...item, status } : item)),
+            }
+          : old,
+      );
+
+      return { detailKey, previousDetail, previousProgress };
     },
+    onError: (_error, _payload, context) => {
+      if (!context) return;
+      queryClient.setQueryData(context.detailKey, context.previousDetail);
+      context.previousProgress.forEach(([queryKey, data]) => queryClient.setQueryData(queryKey, data));
+    },
+    // 재조회가 끝날 때까지 pending을 유지해서, 새 fileGroupNo를 받기 전에 다시 저장되지 않게 해요.
+    onSettled: (_data, _error, payload) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: lmsQueryKey.learningDetail(payload.lmsId, payload.week) }),
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEY.LMS_MAIN] }),
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEY.LMS_PROGRESS] }),
+      ]),
   });
 };
 
@@ -179,8 +232,20 @@ export const useLmsFileDelete = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (fileId: number | string) => lmsFileDelete(fileId),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: [QUERY_KEY.LMS_LEARNING_DETAIL] });
+    onMutate: async (fileId) => {
+      const detailFilter: QueryFilters = { queryKey: [QUERY_KEY.LMS_LEARNING_DETAIL] };
+      await queryClient.cancelQueries(detailFilter);
+
+      const previousDetails = queryClient.getQueriesData<LmsLearningDetail>(detailFilter);
+      queryClient.setQueriesData<LmsLearningDetail>(detailFilter, (old) =>
+        old && old.file.fileId === String(fileId) ? { ...old, file: { link: "", label: "", fileId: "" } } : old,
+      );
+
+      return { previousDetails };
     },
+    onError: (_error, _fileId, context) => {
+      context?.previousDetails.forEach(([queryKey, data]) => queryClient.setQueryData(queryKey, data));
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [QUERY_KEY.LMS_LEARNING_DETAIL] }),
   });
 };
