@@ -58,8 +58,8 @@ const SelectContent = forwardRef<React.ComponentRef<typeof BaseSelect.Content>, 
       {...rest}
       className={clsx(
         "shadow-select max-h-[280px] origin-top overflow-auto rounded-md border border-control-line bg-control-white py-1",
-        // 열리고 닫히는 transform은 Select가 인라인 스타일로 넣어요. 이징만 살짝 튕기게 바꿔요.
-        "ease-[cubic-bezier(0.34,1.4,0.64,1)]",
+        // 열리고 닫히는 transform은 Select가 인라인 스타일로 넣어요. 이징만 아주 살짝 튕기게 바꿔요.
+        "ease-[cubic-bezier(0.3,1.2,0.5,1)]",
         className,
       )}
     />

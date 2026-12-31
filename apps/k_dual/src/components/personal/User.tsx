@@ -52,7 +52,7 @@ const UserDetail = ({ userDetail, loading }: UserDetailProps) => {
   ];
 
   return (
-    <Popover.Content className="shadow-16 mt-2 w-[calc(100vw-40px)] max-w-[335px] origin-top-right rounded-xl bg-bg-white p-5 ease-[cubic-bezier(0.34,1.4,0.64,1)]">
+    <Popover.Content className="shadow-16 mt-2 w-[calc(100vw-40px)] max-w-[335px] origin-top-right rounded-xl bg-bg-white p-5 ease-[cubic-bezier(0.3,1.2,0.5,1)]">
       <div className="flex items-center gap-3">
         <Avatar name={userDetail?.name ?? ""} profileImageUrl={profileImageUrl(userDetail)} size={48} loading={loading} />
         <div className="min-w-0">

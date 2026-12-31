@@ -23,7 +23,7 @@ const DatePickerInput = (props: DatePickerInputProps) => {
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.View className="z-[60]">
-          <Popover.Content className="shadow-16 mt-2 origin-top-left rounded-xl bg-bg-white p-4 ease-[cubic-bezier(0.34,1.4,0.64,1)]">
+          <Popover.Content className="shadow-16 mt-2 origin-top-left rounded-xl bg-bg-white p-4 ease-[cubic-bezier(0.3,1.2,0.5,1)]">
             <DatePicker.Root
               {...pickerProps}
               value={date}

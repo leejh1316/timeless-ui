@@ -23,7 +23,7 @@ const DockBar = () => {
         {activeIndex !== -1 && (
           <span
             aria-hidden
-            className="ease-spring pointer-events-none absolute top-1 left-0 flex h-8 justify-center transition-transform duration-700"
+            className="ease-spring pointer-events-none absolute top-1 left-0 flex h-8 justify-center transition-transform duration-300"
             style={{ width: `${100 / MENUS.length}%`, transform: `translateX(${activeIndex * 100}%)` }}
           >
             <span className="h-full w-14 rounded-full bg-bg-regular" />
