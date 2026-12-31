@@ -15,4 +15,11 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // 스키마 타입 추론과 런타임 타입 가드에서 any를 의도적으로 사용해요.
+    files: ["src/utils/scraper.ts"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+    },
+  },
 ]);

@@ -21,7 +21,7 @@ export const home = async (): Promise<HomeSchema> => {
       return await mockHome();
     }
     const response = await api.get<string>("");
-    const data = parseHtml<HomeSchema>(response.data, HOME_SCHEMA);
+    const data = parseHtml(response.data, HOME_SCHEMA);
     devLog("home data:", data);
     return data;
   } catch (error) {

@@ -38,7 +38,7 @@ const main = async (payload: MainPayload): Promise<LmsMain> => {
       return await mockLmsMain();
     }
     const response = await api.get<string>(`LMS/LectureRoom/Main/${payload.id}`);
-    const data = parseHtml<LmsMain>(response.data, LMS_MAIN_SCHEMA);
+    const data = parseHtml(response.data, LMS_MAIN_SCHEMA);
     devLog("LMS Main Data Fetched:", data);
     return data;
   } catch (error) {
@@ -64,7 +64,7 @@ const learningDetail = async (payload: LearningDetailPayload): Promise<LmsLearni
       return await mockLmsLearningDetail();
     }
     const response = await api.get<string>(`LMS/LectureRoom/CourseProgressStudentEstView/${payload.lmsId}?Week=${payload.week}`);
-    const data = parseHtml<LmsLearningDetail>(response.data, LMS_LEARNING_DETAIL_SCHEMA);
+    const data = parseHtml(response.data, LMS_LEARNING_DETAIL_SCHEMA);
     devLog("LMS Learning Detail Data Fetched:", data);
     return data;
   } catch (error) {
@@ -90,7 +90,7 @@ const getLmsProgress = async (payload: LmsProgressPayload) => {
       return await mockLmsProgress();
     }
     const response = await api.get<string>(`LMS/LectureRoom/CourseProgressStudentOX/${payload.lmsId}`);
-    const data = parseHtml<LmsProgress>(response.data, LMS_PROGRESS_SCHEMA);
+    const data = parseHtml(response.data, LMS_PROGRESS_SCHEMA);
     devLog("LMS Progress Data Fetched:", data);
     return data;
   } catch (error) {

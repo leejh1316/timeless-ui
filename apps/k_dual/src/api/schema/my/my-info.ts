@@ -12,7 +12,7 @@ interface MyInfoSchema {
   email: string;
   phone: string;
 }
-export const MY_INFO_SCHEMA: ScrapeSchema = {
+export const MY_INFO_SCHEMA: ScrapeSchema<MyInfoSchema> = {
   profileImg: {
     selector:
       "#UserDetail > table:nth-child(5) > tbody > tr:nth-child(1) > td:nth-child(1) > div > ul > li:nth-child(1) > img",

@@ -35,7 +35,7 @@ interface LmsMain {
   noticeList: Notice[];
   weeklySchedule: WeeklySchedule[];
 }
-const LMS_MAIN_SCHEMA: ScrapeSchema = {
+const LMS_MAIN_SCHEMA: ScrapeSchema<LmsMain> = {
   courseName: "#k_wrap_class > div.k_container.class > div.k_right_class > div.k_cnt_top > div.k_cnt_tit > h2",
   semesterList: {
     listItem: "#SelectTermLT option",

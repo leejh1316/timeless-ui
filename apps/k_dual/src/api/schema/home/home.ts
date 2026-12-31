@@ -17,7 +17,7 @@ interface HomeSchema {
   academicSchedule: AcademicSchedule[];
 }
 
-export const HOME_SCHEMA: ScrapeSchema = {
+export const HOME_SCHEMA: ScrapeSchema<HomeSchema> = {
   universityName: ".k_header .k_logo_txt",
   userName:
     "#k_wrap_main > div.k_main_container > div.log_area > div > form > fieldset > div > ul > li.log_name > span",

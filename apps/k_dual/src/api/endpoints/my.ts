@@ -26,7 +26,7 @@ const myInfo = async (): Promise<MyInfoSchema> => {
       return await mockMyInfo();
     }
     const response = await api.get<string>("Mypage/MyInfo", { params: { nosig: "Y" } });
-    const data = parseHtml<MyInfoSchema>(response.data, MY_INFO_SCHEMA);
+    const data = parseHtml(response.data, MY_INFO_SCHEMA);
     devLog("myInfo data:", data);
     return data;
   } catch (error) {
@@ -54,7 +54,7 @@ const myCourseList = async (payload?: MyCourseListPayload): Promise<MyCourseList
         })
       : await api.get<string>("Mypage/MyCoursesLectureList");
 
-    const data = parseHtml<MyCourseListSchema>(response.data, MY_COURSE_LIST_SCHEMA);
+    const data = parseHtml(response.data, MY_COURSE_LIST_SCHEMA);
     devLog("myCourseList data:", data);
     return data;
   } catch (error) {

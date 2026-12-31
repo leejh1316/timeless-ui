@@ -21,7 +21,7 @@ interface LmsProgress {
   progress: ProgressStatus[];
 }
 
-const LMS_PROGRESS_SCHEMA: ScrapeSchema = {
+const LMS_PROGRESS_SCHEMA: ScrapeSchema<LmsProgress> = {
   weeks: {
     listItem: "tr.week.st1 th.week",
     data: {
@@ -61,8 +61,6 @@ const LMS_PROGRESS_SCHEMA: ScrapeSchema = {
     data: {
       status: {
         selector: ":scope",
-        as: "text",
-        trim: true,
         transform: (el) => {
           const text = el?.textContent?.trim() || "";
           switch (text) {
@@ -79,7 +77,6 @@ const LMS_PROGRESS_SCHEMA: ScrapeSchema = {
       },
       week: {
         selector: ":scope",
-        attr: "onclick",
         transform: (el) => {
           const onclick = el?.getAttribute("onclick") || "";
           // "javascript:goStudentEstView(66534,1);" -> 1
@@ -89,7 +86,6 @@ const LMS_PROGRESS_SCHEMA: ScrapeSchema = {
       },
       courseId: {
         selector: ":scope",
-        attr: "onclick",
         transform: (el) => {
           const onclick = el?.getAttribute("onclick") || "";
           // "javascript:goStudentEstView(66534,1);" -> 66534

@@ -19,7 +19,7 @@ interface MyCourseListSchema {
   semesterList: Array<Semester>;
   courseList: Array<Course>;
 }
-const MY_COURSE_LIST_SCHEMA: ScrapeSchema = {
+const MY_COURSE_LIST_SCHEMA: ScrapeSchema<MyCourseListSchema> = {
   semesterList: {
     listItem: "#sTermNo option",
 

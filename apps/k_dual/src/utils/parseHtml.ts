@@ -1,6 +1,6 @@
-import { scrape, ScrapedResult, ScrapeSchema } from "./scraper";
+import { scrape, ScrapeSchema } from "./scraper";
 
-export function parseHtml<S extends ScrapeSchema>(html: string, schema: S): ScrapedResult<S> {
+export function parseHtml<T>(html: string, schema: ScrapeSchema<T>): T {
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, "text/html");
   return scrape(doc, schema);

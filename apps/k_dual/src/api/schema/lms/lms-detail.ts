@@ -44,7 +44,7 @@ interface LmsLearningDetail {
   feedbacks: Feedbacks;
   studyInningNo: string;
 }
-const LMS_LEARNING_DETAIL_SCHEMA: ScrapeSchema = {
+const LMS_LEARNING_DETAIL_SCHEMA: ScrapeSchema<LmsLearningDetail> = {
   // 1. 교육훈련내용 및 차수 정보
   trainingInfo: {
     title: ".tbl_sty03:nth-of-type(1) tr:nth-child(1) td:nth-child(2) span",
@@ -119,12 +119,12 @@ const LMS_LEARNING_DETAIL_SCHEMA: ScrapeSchema = {
     companyTeacher: {
       selector: "#step3Div textarea",
       as: "text",
-      transform: (el) => el?.textContent?.replace("등록된 내용이 없습니다", ""),
+      transform: (el) => el?.textContent?.replace("등록된 내용이 없습니다", "") ?? "",
     },
     professor: {
       selector: "#lmsform > table:nth-child(10) > tbody > tr > td > textarea",
       as: "text",
-      transform: (el) => el?.textContent?.replace("등록된 내용이 없습니다", ""),
+      transform: (el) => el?.textContent?.replace("등록된 내용이 없습니다", "") ?? "",
     },
   },
   fileGroupNo: {

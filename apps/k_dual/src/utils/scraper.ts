@@ -29,26 +29,24 @@ export interface TransformSelector<R = any> {
 }
 
 /** 리스트 추출 (배열) */
-export interface ListSelector<S extends ScrapeSchema | ":scope"> {
+export interface ListSelector<Item = any> {
   listItem: string;
-  data: S;
+  data: Item extends string ? ":scope" : Item extends object ? ScrapeSchema<Item> : never;
 }
 
-/** 전체 스키마 정의 (중첩 가능) */
-export type ScrapeSchema<T extends Record<string, any> = Record<string, any>> = {
-  [K in keyof T]: T[K] extends string
-    ? StringSelector
-    : T[K] extends ListSelector<infer S>
-      ? ListSelector<S>
-      : T[K] extends TransformSelector<infer R>
-        ? TransformSelector<R>
-        : T[K] extends TextSelector
-          ? TextSelector
-          : T[K] extends AttributeSelector
-            ? AttributeSelector
-            : T[K] extends ScrapeSchema
-              ? ScrapeSchema<T[K]>
-              : never;
+type FieldSchema<V> =
+  | TransformSelector<V>
+  | ([V] extends [string]
+      ? StringSelector | AttributeSelector | TextSelector
+      : [V] extends [readonly (infer Item)[]]
+        ? ListSelector<Item>
+        : [V] extends [object]
+          ? ScrapeSchema<V>
+          : never);
+
+/** 결과 타입 T에 맞는 스키마 정의 (중첩 가능) */
+export type ScrapeSchema<T> = {
+  [K in keyof T]-?: FieldSchema<Required<T>[K]>;
 };
 
 // Type Guards
@@ -68,32 +66,16 @@ function isTextSelector(def: any): def is TextSelector {
   return typeof def === "object" && def !== null && "selector" in def && def.as === "text";
 }
 
-// Result Type
-export type ScrapedResult<T extends ScrapeSchema> = {
-  [K in keyof T]: T[K] extends StringSelector
-    ? string
-    : T[K] extends ListSelector<infer S>
-      ? Array<S extends ScrapeSchema ? ScrapedResult<S> : string>
-      : T[K] extends TransformSelector<infer R>
-        ? R
-        : T[K] extends TextSelector
-          ? string
-          : T[K] extends AttributeSelector
-            ? string
-            : T[K] extends ScrapeSchema
-              ? ScrapedResult<T[K]>
-              : never;
-};
 /**
  * Main Function
  * @param root - 검색을 시작할 Document 또는 Element
  * @param schema - 데이터 구조 정의
  */
-export function scrape<T extends ScrapeSchema>(root: Document | Element, schema: T): ScrapedResult<T> {
+export function scrape<T>(root: Document | Element, schema: ScrapeSchema<T>): T {
   const result: any = {};
 
   for (const key in schema) {
-    const def = schema[key];
+    const def: unknown = schema[key];
 
     // 1. String Selector
     if (typeof def === "string") {
@@ -110,7 +92,7 @@ export function scrape<T extends ScrapeSchema>(root: Document | Element, schema:
       if (def.data === ":scope") {
         result[key] = Array.from(items).map((el) => el.textContent?.trim() || "");
       } else {
-        result[key] = Array.from(items).map((el) => scrape(el, def.data as ScrapeSchema));
+        result[key] = Array.from(items).map((el) => scrape(el, def.data as ScrapeSchema<any>));
       }
     }
     // 3. Transform Selector
@@ -136,7 +118,7 @@ export function scrape<T extends ScrapeSchema>(root: Document | Element, schema:
       const isObject = Object.getPrototypeOf(def) === Object.prototype;
       const isNestedSchema = isObject && !("selector" in def) && !("listItem" in def);
       if (isNestedSchema) {
-        result[key] = scrape(root, def as ScrapeSchema);
+        result[key] = scrape(root, def as ScrapeSchema<any>);
       } else {
         console.warn("[scrape]: 스키마 정의가 올바르지 않습니다:", key, def);
         result[key] = null; // 정의되지 않은 형태는 null로 처리
