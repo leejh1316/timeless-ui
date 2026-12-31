@@ -3,9 +3,11 @@ import { useRef, useState } from "react";
 
 interface FileUploadAreaProps {
   onFileSelect: (file: File) => void;
+  /** @defaultValue "과제 및 첨부파일" */
+  label?: string;
 }
 
-const FileUploadArea = ({ onFileSelect }: FileUploadAreaProps) => {
+const FileUploadArea = ({ onFileSelect, label = "과제 및 첨부파일" }: FileUploadAreaProps) => {
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -44,7 +46,7 @@ const FileUploadArea = ({ onFileSelect }: FileUploadAreaProps) => {
 
   return (
     <div>
-      <label className="mb-2 block text-sm font-semibold text-gray-500">과제 및 첨부파일</label>
+      <label className="mb-2 block text-sm font-semibold text-gray-500">{label}</label>
       <input type="file" ref={fileInputRef} className="hidden" onChange={handleFileChange} />
       <div
         className={`cursor-pointer rounded-xl border-2 border-dashed p-6 text-center transition-colors ${

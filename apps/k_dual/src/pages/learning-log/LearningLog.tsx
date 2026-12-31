@@ -11,6 +11,7 @@ import CourseChange from "./components/section/CourseChange";
 import CourseOverviewWidget from "@src/components/widget/CourseOverviewWidget";
 import NoticeWidget from "@src/components/widget/NoticeWidget";
 import Curriculum from "./components/section/Curriculum";
+import FinalResultLink from "./components/section/FinalResultLink";
 import { Skeleton } from "@src/components/base/Skeleton";
 
 const LearningLog = () => {
@@ -72,6 +73,7 @@ const LearningLog = () => {
                       lmsId={lmsId}
                       emptyMessage="등록된 교과공지가 아직 없어요."
                     />
+                    {lmsId !== undefined && <FinalResultLink lmsId={lmsId} />}
                     <CourseOverviewWidget lmsId={params.id ?? courseData?.courseList[0]?.lmsId ?? -1} />
                   </>
                 )}

@@ -5,6 +5,7 @@ import DashboardPage from "@src/pages/dashboard/DashboardPage";
 import ErrorPage from "@src/pages/error/ErrorPage";
 import LearningDetail from "@src/pages/learning-detail/LearningDetail";
 import LearningLog from "@src/pages/learning-log/LearningLog";
+import FinalResultPage from "@src/pages/final-result/FinalResultPage";
 import LoginPage from "@src/pages/login/LoginPage";
 import NoticeListPage from "@src/pages/community/NoticeListPage";
 import NoticeDetailPage from "@src/pages/community/NoticeDetailPage";
@@ -63,6 +64,14 @@ export const routes: RouteObject[] = [
             handle: {
               category: "learning-log",
               subject: "learning-detail",
+            },
+          },
+          {
+            path: "learning-log/:id/final-result",
+            element: <FinalResultPage />,
+            handle: {
+              category: "learning-log",
+              subject: "final-result",
             },
           },
           {
