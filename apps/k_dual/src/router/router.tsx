@@ -6,6 +6,10 @@ import ErrorPage from "@src/pages/error/ErrorPage";
 import LearningDetail from "@src/pages/learning-detail/LearningDetail";
 import LearningLog from "@src/pages/learning-log/LearningLog";
 import LoginPage from "@src/pages/login/LoginPage";
+import NoticeListPage from "@src/pages/community/NoticeListPage";
+import NoticeDetailPage from "@src/pages/community/NoticeDetailPage";
+import CourseNoticeListPage from "@src/pages/community/CourseNoticeListPage";
+import CourseNoticeDetailPage from "@src/pages/community/CourseNoticeDetailPage";
 
 import { createBrowserRouter, RouteObject } from "react-router";
 
@@ -59,6 +63,41 @@ export const routes: RouteObject[] = [
             handle: {
               category: "learning-log",
               subject: "learning-detail",
+            },
+          },
+          {
+            path: "community",
+            element: <NoticeListPage />,
+            handle: {
+              category: "community",
+            },
+          },
+          {
+            path: "community/notice/:id",
+            element: <NoticeDetailPage />,
+            handle: {
+              category: "community",
+            },
+          },
+          {
+            path: "community/course",
+            element: <CourseNoticeListPage />,
+            handle: {
+              category: "community",
+            },
+          },
+          {
+            path: "community/course/:lmsId",
+            element: <CourseNoticeListPage />,
+            handle: {
+              category: "community",
+            },
+          },
+          {
+            path: "community/course/:lmsId/:boardId/:postNo",
+            element: <CourseNoticeDetailPage />,
+            handle: {
+              category: "community",
             },
           },
         ],

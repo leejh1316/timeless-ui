@@ -37,6 +37,7 @@ const LearningLog = () => {
   );
 
   const isLoading = isCourseLoading || isProgressLoading || isMainLoading;
+  const lmsId = params.id ?? courseData?.courseList[0]?.lmsId;
 
   return (
     <>
@@ -65,7 +66,12 @@ const LearningLog = () => {
                   </>
                 ) : (
                   <>
-                    <NoticeWidget noticeList={data?.noticeList ?? []} viewAllLink="" />
+                    <NoticeWidget
+                      noticeList={data?.noticeList ?? []}
+                      viewAllLink={`/community/course/${lmsId ?? ""}`}
+                      lmsId={lmsId}
+                      emptyMessage="등록된 교과공지가 아직 없어요."
+                    />
                     <CourseOverviewWidget lmsId={params.id ?? courseData?.courseList[0]?.lmsId ?? -1} />
                   </>
                 )}
