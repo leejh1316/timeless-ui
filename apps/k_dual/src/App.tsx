@@ -20,10 +20,10 @@ function App() {
   }, [isSuccess, data, setIsLogin]);
 
   return (
-    <div className="min-h-dvh w-full bg-gray-50 pb-12">
+    <div className="min-h-dvh w-full bg-bg-light">
       {isLoading && (
         <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-          <Spinner color="primary" size="lg" />
+          <Spinner size="lg" />
         </div>
       )}
       {isReady && <Outlet />}

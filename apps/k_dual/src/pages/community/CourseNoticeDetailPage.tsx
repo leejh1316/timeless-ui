@@ -26,34 +26,27 @@ const CourseNoticeDetailPage = () => {
   return (
     <>
       <title>{`${data?.title ?? "교과공지"} - K-dual`}</title>
-      <Page.Root className="mt-6 md:mt-10">
-        <Page.Section>
-          <Page.Content className="flex flex-col gap-4 md:gap-6">
-            <PostDetailView
-              post={data}
-              isLoading={isLoading}
-              isError={isError}
-              category={lmsData?.courseName ? `교과 공지 · ${lmsData.courseName}` : "교과 공지"}
-              listPath={communityPath.courseNoticeList(lmsId)}
+      <Page.Root>
+        <Page.Header title="교과 공지" backTo={communityPath.courseNoticeList(lmsId)} />
+        <PostDetailView
+          post={data}
+          isLoading={isLoading}
+          isError={isError}
+          category={lmsData?.courseName ? `교과 공지 · ${lmsData.courseName}` : "교과 공지"}
+          getPostPath={(id) => communityPath.courseNoticeDetail(lmsId, boardId, id)}
+        />
+        <Page.Section title="교과 공지 목록">
+          <Card.Root className="p-2">
+            <PostList
+              items={listData?.items}
+              isLoading={isListLoading}
+              isError={isListError}
+              activeId={postNo}
               getPostPath={(id) => communityPath.courseNoticeDetail(lmsId, boardId, id)}
+              emptyMessage="새 교과공지가 올라오면 여기에 보여드릴게요."
+              errorMessage="교과공지 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요."
             />
-            <Card.Root className="w-full py-6 hover:shadow-sm md:py-8">
-              <Card.Header className="mb-2 px-5 md:px-8">
-                <Card.Title>교과 공지 목록</Card.Title>
-              </Card.Header>
-              <div className="px-2 md:px-5">
-                <PostList
-                  items={listData?.items}
-                  isLoading={isListLoading}
-                  isError={isListError}
-                  activeId={postNo}
-                  getPostPath={(id) => communityPath.courseNoticeDetail(lmsId, boardId, id)}
-                  emptyMessage="등록된 교과공지가 아직 없어요."
-                  errorMessage="교과공지 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요."
-                />
-              </div>
-            </Card.Root>
-          </Page.Content>
+          </Card.Root>
         </Page.Section>
       </Page.Root>
     </>

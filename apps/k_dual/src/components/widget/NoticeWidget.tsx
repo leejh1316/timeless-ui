@@ -1,7 +1,9 @@
-import { Card } from "../base/Card";
-import { ArrowRight } from "lucide-react";
-import { Link } from "react-router";
 import { toCommunityPath } from "@src/utils/communityPath";
+import { stagger } from "@src/utils/stagger";
+import { ChevronRight } from "lucide-react";
+import { Link } from "react-router";
+import { Card } from "../base/Card";
+import { Page } from "../layout/Page";
 
 type Notice = {
   link: string;
@@ -13,38 +15,46 @@ interface NoticeWidgetProps {
   viewAllLink: string;
   /** 교과공지를 보여줄 때 넘기는 과목 id. 교과공지 링크를 상세 경로로 바꾸는 데 써요. */
   lmsId?: number | string;
-  /** @defaultValue "등록된 공지사항이 아직 없어요." */
+  /** @defaultValue "공지사항" */
+  title?: string;
+  /** @defaultValue "새 공지사항이 올라오면 여기에 보여드릴게요." */
   emptyMessage?: string;
 }
-const NoticeWidget = ({ noticeList = [], viewAllLink, lmsId, emptyMessage = "등록된 공지사항이 아직 없어요." }: NoticeWidgetProps) => {
+const NoticeWidget = ({
+  noticeList = [],
+  viewAllLink,
+  lmsId,
+  title = "공지사항",
+  emptyMessage = "새 공지사항이 올라오면 여기에 보여드릴게요.",
+}: NoticeWidgetProps) => {
   return (
-    <Card.Root className="w-full px-5 py-5 md:px-8 md:py-6">
-      <Card.Header className="flex items-center justify-between">
-        <Card.Title className="text-lg font-bold text-gray-900">공지사항</Card.Title>
-        <Link
-          to={viewAllLink}
-          viewTransition
-          className="flex cursor-pointer items-center text-sm font-medium text-gray-500 transition-colors hover:text-teal-600"
-        >
-          전체보기 <ArrowRight size={12} className="ml-1" />
+    <Page.Section
+      title={title}
+      action={
+        <Link to={viewAllLink} viewTransition className="pressable flex items-center gap-0.5 text-[13px] font-medium text-text-sub hover:text-text-main">
+          전체보기 <ChevronRight size={16} />
         </Link>
-      </Card.Header>
-      <div className="flex flex-col divide-y divide-gray-100">
-        {noticeList.length === 0 && <p className="py-6 text-center text-sm text-gray-500">{emptyMessage}</p>}
-        {noticeList.map((notice) => (
-          <Link
-            key={notice.link}
-            // 앱 경로로 바꿀 수 없는 링크는 목록으로 보내요.
-            to={toCommunityPath(notice.link, lmsId) ?? viewAllLink}
-            viewTransition
-            className="hover:text-primary-800 block py-3 text-gray-900 transition-all"
-          >
-            <div className="text-sm leading-snug transition-colors">{notice.title}</div>
-            <span className="mt-1 block text-xs text-gray-400">{notice.regDate}</span>
-          </Link>
-        ))}
-      </div>
-    </Card.Root>
+      }
+    >
+      <Card.Root className="p-2">
+        {noticeList.length === 0 && <p className="text-body-2 px-5 py-10 text-center text-text-sub">{emptyMessage}</p>}
+        <ul>
+          {noticeList.map((notice, index) => (
+            <li key={notice.link} className="animate-rise" style={stagger(index)}>
+              <Link
+                // 앱 경로로 바꿀 수 없는 링크는 목록으로 보내요.
+                to={toCommunityPath(notice.link, lmsId) ?? viewAllLink}
+                viewTransition
+                className="pressable block rounded-lg px-3 py-3.5 [--press-scale:0.98] hover:bg-bg-light"
+              >
+                <div className="text-body-2 line-clamp-2 font-medium break-keep text-text-main">{notice.title}</div>
+                <div className="text-caption-1 mt-1.5 text-text-info">{notice.regDate}</div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Card.Root>
+    </Page.Section>
   );
 };
 

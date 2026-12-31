@@ -1,32 +1,28 @@
 import { Feedbacks } from "@src/api/schema/lms/lms-detail";
 import { Card } from "@src/components/base/Card";
+import { Page } from "@src/components/layout/Page";
 
 interface FeedbackProps {
   feedbackData?: Feedbacks;
 }
-const Feedback = ({ feedbackData }: FeedbackProps) => {
-  return (
-    <Card.Root className="p-5 md:p-6">
-      <Card.Header className="">
-        <Card.Title>피드백</Card.Title>
-      </Card.Header>
+const EMPTY_MESSAGE = "피드백이 등록되면 여기에 보여드릴게요.";
 
-      <div>
-        <div>
-          <span className="mb-2 inline-block text-sm font-medium text-gray-600">현장교사</span>
-          <p className="text-sm font-medium text-gray-800">
-            {feedbackData?.companyTeacher || "등록된 피드백이 없습니다."}
-          </p>
-        </div>
-        <div className="my-3 h-px bg-gray-100" />
-        <div>
-          <span className="mb-2 inline-block text-sm font-medium text-gray-600">지도교수</span>
-          <p className="text-sm font-medium text-gray-800">
-            {feedbackData?.professor || "등록된 피드백이 없습니다."}
-          </p>
-        </div>
-      </div>
-    </Card.Root>
+const Feedback = ({ feedbackData }: FeedbackProps) => {
+  const rows = [
+    { label: "현장교사", value: feedbackData?.companyTeacher },
+    { label: "지도교수", value: feedbackData?.professor },
+  ];
+  return (
+    <Page.Section title="피드백">
+      <Card.Root className="divide-y divide-line-light px-5">
+        {rows.map((row) => (
+          <div key={row.label} className="py-4">
+            <div className="text-caption-2 text-text-info">{row.label}</div>
+            <p className={`text-body-2 mt-1 whitespace-pre-wrap ${row.value ? "text-text-main" : "text-text-sub"}`}>{row.value || EMPTY_MESSAGE}</p>
+          </div>
+        ))}
+      </Card.Root>
+    </Page.Section>
   );
 };
 

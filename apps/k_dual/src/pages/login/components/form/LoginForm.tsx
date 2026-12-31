@@ -1,8 +1,8 @@
 import { useLoginMutation } from "@src/api/endpoints/login";
 import { Button } from "@src/components/base/Button";
 import { Input } from "@src/components/base/Input";
+import { stagger } from "@src/utils/stagger";
 import { Checkbox } from "@timeless-ui/react";
-import clsx from "clsx";
 import { ComponentPropsWithRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 
@@ -15,6 +15,9 @@ interface LoginFormData {
   password: string;
   isRememberId: boolean;
 }
+
+const FieldError = ({ message }: { message?: string }) =>
+  message ? <p className="text-caption-1 animate-rise mt-3 text-state-error">{message}</p> : null;
 
 const LoginForm = ({ onLoginSuccess, ...props }: LoginFormProps) => {
   const { mutateAsync, isPending, isError, error } = useLoginMutation();
@@ -49,56 +52,65 @@ const LoginForm = ({ onLoginSuccess, ...props }: LoginFormProps) => {
 
   return (
     <div {...props}>
-      <h3 className="mb-5 text-lg font-bold">K-Dual 로그인</h3>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="mb-4">
-          <div className="mb-1 flex items-baseline justify-between">
-            <label htmlFor="userid" className="text-sm font-bold text-gray-900">
-              아이디
-            </label>
-            {errors.userid && <span className="text-warning-500/80 text-sm">{errors.userid.message}</span>}
-          </div>
-          <Input id="userid" {...register("userid", { required: "아이디를 입력해주세요." })} />
+        <div className="animate-rise" style={stagger(2)}>
+          <label htmlFor="userid" className="mb-3 block text-[14px] font-medium text-text-main">
+            아이디
+          </label>
+          <Input
+            id="userid"
+            inputSize="xl"
+            autoComplete="username"
+            placeholder="아이디를 입력해주세요"
+            invalid={!!errors.userid}
+            {...register("userid", { required: "아이디를 입력해주세요." })}
+          />
+          <FieldError message={errors.userid?.message} />
         </div>
 
-        <div>
-          <div className="mb-1 flex items-baseline justify-between">
-            <label htmlFor="password" className="text-sm font-bold text-gray-900">
-              비밀번호
-            </label>
-            {errors.password && <span className="text-warning-500/80 text-sm">{errors.password.message}</span>}
-          </div>
-          <Input id="password" type="password" {...register("password", { required: "비밀번호를 입력해주세요." })} />
+        <div className="animate-rise mt-5" style={stagger(3)}>
+          <label htmlFor="password" className="mb-3 block text-[14px] font-medium text-text-main">
+            비밀번호
+          </label>
+          <Input
+            id="password"
+            type="password"
+            inputSize="xl"
+            autoComplete="current-password"
+            placeholder="비밀번호를 입력해주세요"
+            invalid={!!errors.password}
+            {...register("password", { required: "비밀번호를 입력해주세요." })}
+          />
+          <FieldError message={errors.password?.message} />
         </div>
 
-        <Controller
-          control={control}
-          name="isRememberId"
-          render={({ field: { value, onChange } }) => (
-            <Checkbox.Root checked={value} onCheckedChange={onChange}>
-              <Checkbox.Trigger type="button" className="group cursor-pointer">
-                <div className="mt-3 flex items-center space-x-1.5 rounded-lg px-1.5 py-1.5 transition-all hover:bg-zinc-100">
-                  <span className="group-data-[state=checked]:border-primary-500 group-data-[state=checked]:bg-primary-500 inline-flex h-5 w-5 items-center justify-center rounded-md border border-gray-500 transition-all group-data-[pressed=true]:scale-95">
-                    <Checkbox.Icon className="text-white" />
+        <div className="animate-rise mt-4" style={stagger(4)}>
+          <Controller
+            control={control}
+            name="isRememberId"
+            render={({ field: { value, onChange } }) => (
+              <Checkbox.Root checked={value} onCheckedChange={onChange}>
+                <Checkbox.Trigger type="button" className="group flex cursor-pointer items-center gap-2">
+                  <span className="ease-spring flex h-[22px] w-[22px] items-center justify-center rounded-xs border border-control-line bg-control-white transition-[scale,background-color,border-color] duration-500 group-active:scale-85 group-data-[state=checked]:border-control-main group-data-[state=checked]:bg-control-main">
+                    <Checkbox.Icon className="text-icon-white" />
                   </span>
-                  <span className="text-sm text-gray-700">아이디 저장</span>
-                </div>
-              </Checkbox.Trigger>
-            </Checkbox.Root>
-          )}
-        />
+                  <span className="text-[15px] text-text-main">아이디 저장</span>
+                </Checkbox.Trigger>
+              </Checkbox.Root>
+            )}
+          />
+        </div>
 
-        {isError && <div className="text-warning-600 pt-3 text-sm">{error.message}</div>}
-        <Button
-          loading={isPending}
-          type="submit"
-          className={clsx(
-            "border-primary-500 bg-primary-500 hover:bg-primary-600 mt-6 w-full rounded-xl border px-7 py-3 text-sm text-white",
-            "data-[loading=true]:bg-transparent",
-          )}
-        >
-          로그인
-        </Button>
+        {isError && (
+          <p role="alert" className="text-body-3 animate-pop mt-5 rounded-md bg-red-50 px-4 py-3 text-red-700">
+            {error.message}
+          </p>
+        )}
+        <div className="animate-rise mt-7" style={stagger(5)}>
+          <Button loading={isPending} type="submit" variant="primary" size="xl" full>
+            로그인
+          </Button>
+        </div>
       </form>
     </div>
   );

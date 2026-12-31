@@ -1,49 +1,33 @@
-import { CheckCircle2, AlertCircle, AlertTriangle, Info } from "lucide-react";
-import { useToastStore, ToastStatus } from "../../store/useToastStore";
+import { AlertCircle, AlertTriangle, CheckCircle2, Info } from "lucide-react";
+import { useEffect } from "react";
+import { ToastMessage, ToastStatus, useToastStore } from "../../store/useToastStore";
 import { Toast } from "./Toast";
-import { Button } from "@timeless-ui/react"; // Assuming Button is available or use HTML button
 
+// 토스트는 어두운 면이라 상태 색을 아이콘에만 쓰고, 뜻은 문구로 함께 전달해요.
 const StatusIcon = ({ status }: { status?: ToastStatus }) => {
+  const className = "animate-pop shrink-0";
   switch (status) {
     case "success":
-      return (
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-600">
-          <CheckCircle2 size={18} />
-        </div>
-      );
+      return <CheckCircle2 size={20} className={`${className} text-state-success`} />;
     case "error":
-      return (
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
-          <AlertCircle size={18} />
-        </div>
-      );
+      return <AlertCircle size={20} className={`${className} text-red-a100`} />;
     case "warning":
-      return (
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-600">
-          <AlertTriangle size={18} />
-        </div>
-      );
+      return <AlertTriangle size={20} className={`${className} text-state-warning`} />;
     case "info":
     default:
-      return (
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600">
-          <Info size={18} />
-        </div>
-      );
+      return <Info size={20} className={`${className} text-icon-white`} />;
   }
 };
-
-import { useEffect } from "react";
-import { ToastMessage } from "../../store/useToastStore";
 
 const ToastItem = ({ toast }: { toast: ToastMessage }) => {
   const { dismissToast, removeToast } = useToastStore();
 
   useEffect(() => {
     if (!toast.open) {
+      // 닫히는 애니메이션이 끝난 뒤에 스토어에서 지워요.
       const timer = setTimeout(() => {
         removeToast(toast.id);
-      }, 5000); // Wait for animation to finish
+      }, 5000);
       return () => clearTimeout(timer);
     }
   }, [toast.open, toast.id, removeToast]);
@@ -60,16 +44,10 @@ const ToastItem = ({ toast }: { toast: ToastMessage }) => {
       duration={toast.duration}
     >
       <StatusIcon status={toast.status} />
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         {toast.title && <Toast.Title>{toast.title}</Toast.Title>}
         {toast.description && <Toast.Description>{toast.description}</Toast.Description>}
-        {toast.action && (
-          <Toast.Action onClick={toast.action.onClick} asChild>
-            <button className="mt-2 inline-flex h-8 items-center justify-center rounded-md bg-gray-900 px-3 text-xs font-medium text-white transition-colors hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2">
-              {toast.action.label}
-            </button>
-          </Toast.Action>
-        )}
+        {toast.action && <Toast.Action onClick={toast.action.onClick}>{toast.action.label}</Toast.Action>}
       </div>
       <Toast.Close />
     </Toast.Root>

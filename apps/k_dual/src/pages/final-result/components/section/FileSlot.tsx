@@ -1,10 +1,9 @@
 import { FinalResultFileGroup } from "@src/api/schema/lms/lms-final-result";
 import { Button } from "@src/components/base/Button";
-import { Card } from "@src/components/base/Card";
-import { Label } from "@src/components/base/Label";
+import { ConfirmDialog } from "@src/components/base/ConfirmDialog";
+import { FileRow } from "@src/components/base/FileRow";
 import FileUploadArea from "@src/pages/learning-detail/components/input/FileUploadArea";
-import { AlertDialog } from "@timeless-ui/react";
-import { FileArchive, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 
 interface FileSlotProps {
   label: string;
@@ -19,69 +18,41 @@ interface FileSlotProps {
   canUpload: boolean;
 }
 
+const SlotLabel = ({ children }: { children: React.ReactNode }) => <div className="text-body-2 mb-3 font-medium text-text-main">{children}</div>;
+
 const FileSlot = ({ label, group, selectedFile, onSelect, onDelete, disabled, canUpload }: FileSlotProps) => {
   const file = group.file;
 
   if (file) {
     return (
       <div>
-        <div className="mb-2 block text-sm font-semibold text-gray-500">{label}</div>
-        <div className="flex gap-x-2">
-          <Button
+        <SlotLabel>{label}</SlotLabel>
+        <div className="flex gap-2">
+          <FileRow
+            name={file.label}
+            actionLabel="다운로드"
             disabled={disabled}
-            className="w-full grow overflow-hidden rounded-lg bg-gray-50 hover:bg-gray-100"
             onClick={() => {
               window.location.href = `${__API_BASE_URL__}${file.link}`;
             }}
-          >
-            <div className="flex items-center justify-between gap-2 px-4 py-3">
-              <div className="flex min-w-0 items-center gap-2.5 text-sm font-medium text-gray-900">
-                <FileArchive className="shrink-0 text-gray-500" size={16} />
-                <span className="truncate">{file.label}</span>
-              </div>
-              <Label color="primary">다운로드</Label>
-            </div>
-          </Button>
+          />
           {file.canDelete && (
-            <AlertDialog.Root>
-              <AlertDialog.Trigger asChild>
-                <Button
-                  aria-label={`${label} 삭제`}
-                  className="bg-danger-50! hover:bg-danger-100! text-danger-600! flex w-12 min-w-0 shrink-0 items-center justify-center rounded-lg px-3"
-                  disabled={disabled}
-                  color="danger"
-                >
-                  <Trash2 size={16} />
+            <ConfirmDialog
+              title="파일을 삭제할까요?"
+              description={
+                <>
+                  <span className="font-medium break-all text-text-main">{file.label}</span> 파일을 삭제해요. 삭제한 파일은 되돌릴 수 없어요.
+                </>
+              }
+              confirmLabel="삭제"
+              destructive
+              onConfirm={() => onDelete(file.fileId)}
+              trigger={
+                <Button variant="danger" size="lg" aria-label={`${label} 삭제`} className="w-12 min-w-0! shrink-0 px-0!" disabled={disabled}>
+                  <Trash2 size={20} strokeWidth={1.5} />
                 </Button>
-              </AlertDialog.Trigger>
-              <AlertDialog.Portal>
-                <AlertDialog.Overlay className="inset-0 z-[1000] bg-black/50 transition-opacity data-[status=close]:opacity-0 data-[status=open]:opacity-100" />
-                <AlertDialog.Content className="fixed top-1/2 left-1/2 -translate-1/2">
-                  <Card.Root className="w-screen max-w-xs p-6 md:max-w-md">
-                    <Card.Header>
-                      <Card.Title>파일 삭제</Card.Title>
-                    </Card.Header>
-                    <div className="mb-4 text-gray-800">
-                      <span className="bg-danger-100 text-danger-500 mr-1 rounded-md px-1 py-1 font-medium break-all">{file.label}</span>
-                      파일을 삭제할까요?
-                    </div>
-                    <div className="flex justify-end gap-2">
-                      <AlertDialog.Cancel asChild>
-                        <Button className="rounded-lg px-4 py-2 text-sm font-medium hover:bg-gray-100">취소</Button>
-                      </AlertDialog.Cancel>
-                      <AlertDialog.Action asChild>
-                        <Button
-                          className="bg-danger-100 hover:bg-danger-200 text-danger-600 rounded-lg px-4 py-2 text-sm font-medium"
-                          onClick={() => onDelete(file.fileId)}
-                        >
-                          삭제
-                        </Button>
-                      </AlertDialog.Action>
-                    </div>
-                  </Card.Root>
-                </AlertDialog.Content>
-              </AlertDialog.Portal>
-            </AlertDialog.Root>
+              }
+            />
           )}
         </div>
       </div>
@@ -91,16 +62,8 @@ const FileSlot = ({ label, group, selectedFile, onSelect, onDelete, disabled, ca
   if (selectedFile) {
     return (
       <div>
-        <div className="mb-2 block text-sm font-semibold text-gray-500">{label}</div>
-        <Button disabled={disabled} className="w-full rounded-lg bg-gray-50 hover:bg-gray-100" onClick={() => onSelect(null)}>
-          <div className="flex items-center justify-between gap-2 px-4 py-3">
-            <div className="flex min-w-0 items-center gap-2.5 text-sm font-medium text-gray-900">
-              <FileArchive className="shrink-0 text-gray-500" size={16} />
-              <span className="truncate">{selectedFile.name}</span>
-            </div>
-            <Label color="danger">선택 취소</Label>
-          </div>
-        </Button>
+        <SlotLabel>{label}</SlotLabel>
+        <FileRow name={selectedFile.name} actionLabel="선택 취소" actionColor="danger" disabled={disabled} onClick={() => onSelect(null)} />
       </div>
     );
   }
@@ -108,8 +71,8 @@ const FileSlot = ({ label, group, selectedFile, onSelect, onDelete, disabled, ca
   if (!canUpload) {
     return (
       <div>
-        <div className="mb-2 block text-sm font-semibold text-gray-500">{label}</div>
-        <p className="rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-500">올린 파일이 없어요.</p>
+        <SlotLabel>{label}</SlotLabel>
+        <p className="text-body-2 flex h-12 items-center rounded-md bg-control-bg px-4 text-text-sub">아직 올린 파일이 없어요.</p>
       </div>
     );
   }

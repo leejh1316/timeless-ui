@@ -1,14 +1,7 @@
 import React from "react"; // React.CSSProperties 타입을 위해 import
 
 // --- 타입 및 프롭 정의 (변경 없음) ---
-export type SpinnerColor =
-  | "primary"
-  | "secondary"
-  | "success"
-  | "warning"
-  | "danger"
-  | "default"
-  | "none";
+export type SpinnerColor = "primary" | "white" | "danger" | "default";
 interface SpinnerProps {
   size?: "xs" | "sm" | "md" | "lg" | "xl";
   duration?: number;
@@ -17,13 +10,10 @@ interface SpinnerProps {
 
 // --- 상수 정의 (변경 없음) ---
 const colorVarMap: Record<SpinnerColor, string> = {
-  primary: "var(--color-teal-600)",
-  secondary: "var(--color-violet-500)",
-  success: "var(--color-blue-500)",
-  warning: "var(--color-yellow-500)",
-  danger: "var(--color-red-500)",
-  default: "var(--color-gray-500)",
-  none: "var(--color-gray-500)",
+  primary: "var(--color-brand-main)",
+  white: "var(--color-icon-white)",
+  danger: "var(--color-red-700)",
+  default: "var(--color-icon-info)",
 };
 
 const sizeMap = {

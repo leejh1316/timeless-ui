@@ -12,7 +12,11 @@ import NoticeDetailPage from "@src/pages/community/NoticeDetailPage";
 import CourseNoticeListPage from "@src/pages/community/CourseNoticeListPage";
 import CourseNoticeDetailPage from "@src/pages/community/CourseNoticeDetailPage";
 
+import type { RouteHandle } from "@src/components/layout/navigation";
+import { communityPath } from "@src/utils/communityPath";
 import { createBrowserRouter, RouteObject } from "react-router";
+
+const handle = (value: RouteHandle) => value;
 
 export const PATH = {
   NOT_FOUND: `*`,
@@ -40,83 +44,71 @@ export const routes: RouteObject[] = [
           {
             index: true,
             element: <DashboardPage />,
-            handle: {
-              category: "home",
-            },
+            handle: handle({ category: "home" }),
           },
           {
             path: "learning-log",
             element: <LearningLog />,
-            handle: {
-              category: "learning-log",
-            },
+            handle: handle({ category: "learning-log" }),
           },
           {
             path: "learning-log/:id",
             element: <LearningLog />,
-            handle: {
-              category: "learning-log",
-            },
+            handle: handle({ category: "learning-log" }),
           },
           {
             path: "learning-log/:id/detail/:week",
             element: <LearningDetail />,
-            handle: {
+            handle: handle({
               category: "learning-log",
-              subject: "learning-detail",
-            },
+              sub: { title: "학습활동서 작성", back: (params) => `/learning-log/${params.id}` },
+            }),
           },
           {
             path: "learning-log/:id/final-result",
             element: <FinalResultPage />,
-            handle: {
+            handle: handle({
               category: "learning-log",
-              subject: "final-result",
-            },
+              sub: { title: "최종결과물 제출", back: (params) => `/learning-log/${params.id}` },
+            }),
           },
           {
             path: "community",
             element: <NoticeListPage />,
-            handle: {
-              category: "community",
-            },
+            handle: handle({ category: "community" }),
           },
           {
             path: "community/notice/:id",
             element: <NoticeDetailPage />,
-            handle: {
+            handle: handle({
               category: "community",
-            },
+              sub: { title: "전체 공지", back: () => communityPath.noticeList() },
+            }),
           },
           {
             path: "community/course",
             element: <CourseNoticeListPage />,
-            handle: {
-              category: "community",
-            },
+            handle: handle({ category: "community" }),
           },
           {
             path: "community/course/:lmsId",
             element: <CourseNoticeListPage />,
-            handle: {
-              category: "community",
-            },
+            handle: handle({ category: "community" }),
           },
           {
             path: "community/course/:lmsId/:boardId/:postNo",
             element: <CourseNoticeDetailPage />,
-            handle: {
+            handle: handle({
               category: "community",
-            },
+              sub: { title: "교과 공지", back: (params) => communityPath.courseNoticeList(params.lmsId) },
+            }),
           },
         ],
       },
       {
         path: "/login",
         element: <LoginPage />,
-        handle: {
-          category: "login",
-        },
+        handle: handle({ category: "login" }),
       },
     ],
   },

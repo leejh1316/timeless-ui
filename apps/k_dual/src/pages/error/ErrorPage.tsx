@@ -1,5 +1,4 @@
 import { Button } from "@src/components/base/Button";
-import { Card } from "@src/components/base/Card";
 import { TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { isRouteErrorResponse, useLocation, useRouteError } from "react-router";
@@ -49,55 +48,48 @@ const ErrorPage = () => {
     setCopied(true);
   };
 
-  const buttonStyle = "rounded-lg px-4 py-2.5 text-sm font-medium";
-
   return (
-    <div className="flex min-h-dvh w-full items-center justify-center bg-gray-50 p-4">
+    <div className="flex min-h-dvh w-full items-center justify-center bg-bg-light p-5">
       <title>오류 - K-dual</title>
-      <Card.Root className="w-full max-w-2xl p-6 md:p-8">
-        <div className="flex items-center gap-3">
-          <div className="bg-danger-50 text-danger-600 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
-            <TriangleAlert size={22} />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-lg font-bold text-gray-900">
-              {isNotFound ? "페이지를 찾을 수 없습니다." : "예상하지 못한 오류가 발생했습니다."}
-            </h1>
-            <p className="mt-0.5 text-sm text-gray-600">
-              {isNotFound ? "주소를 다시 확인해주세요." : "다시 시도해도 계속되면 아래 에러 로그를 전달해주세요."}
-            </p>
-          </div>
+      <div className="shadow-icon-card animate-rise w-full max-w-xl rounded-xl bg-bg-white p-6 md:p-8">
+        <div className="animate-pop flex h-12 w-12 items-center justify-center rounded-lg bg-red-50 text-red-700">
+          <TriangleAlert size={24} strokeWidth={1.5} />
         </div>
+        <h1 className="mt-5 text-[20px] leading-[1.4] font-semibold break-keep text-text-main">
+          {isNotFound ? "페이지를 찾지 못했어요" : "화면을 보여주지 못했어요"}
+        </h1>
+        <p className="text-body-2 mt-1 break-keep text-text-sub">
+          {isNotFound ? "주소를 다시 확인해주세요." : "다시 시도해도 같은 화면이 나오면 아래 에러 로그를 전달해주세요."}
+        </p>
 
         <details className="mt-6" open={!isNotFound}>
-          <summary className="cursor-pointer text-sm font-medium text-gray-700">에러 로그</summary>
-          <pre className="mt-2 max-h-80 overflow-auto rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs leading-relaxed break-all whitespace-pre-wrap text-gray-800">
+          <summary className="cursor-pointer text-[14px] font-medium text-text-sub">에러 로그</summary>
+          <pre className="mt-3 max-h-72 overflow-auto rounded-md bg-bg-regular p-4 text-[12px] leading-[1.6] break-all whitespace-pre-wrap text-text-sub">
             {log}
           </pre>
         </details>
 
-        <div className="mt-6 flex flex-wrap justify-end gap-2">
+        <div className="mt-6 flex flex-wrap gap-2">
           {canCopy && (
-            <Button className={`${buttonStyle} hover:bg-gray-100`} onClick={handleCopy}>
-              {copied ? "복사했습니다" : "로그 복사"}
+            <Button variant="outline" size="lg" className="flex-1" onClick={handleCopy}>
+              {copied ? "복사했어요" : "로그 복사"}
             </Button>
           )}
           <Button
-            className={`${buttonStyle} bg-gray-100 hover:bg-gray-200`}
+            variant="secondary"
+            size="lg"
+            className="flex-1"
             onClick={() => {
               window.location.href = "/";
             }}
           >
             홈으로
           </Button>
-          <Button
-            className={`${buttonStyle} bg-primary-600 hover:bg-primary-700 text-white`}
-            onClick={() => window.location.reload()}
-          >
+          <Button variant="primary" size="lg" className="flex-1" onClick={() => window.location.reload()}>
             다시 시도
           </Button>
         </div>
-      </Card.Root>
+      </div>
     </div>
   );
 };

@@ -23,22 +23,18 @@ const NoticeDetailPage = () => {
   return (
     <>
       <title>{`${data?.title ?? "공지사항"} - K-dual`}</title>
-      <Page.Root className="mt-6 md:mt-10">
-        <Page.Section>
-          <Page.Content>
-            <PostDetailView
-              post={data}
-              isLoading={isLoading}
-              isError={isError}
-              category="전체 공지"
-              listPath={communityPath.noticeList()}
-              getPostPath={communityPath.noticeDetail}
-              files={fileGroupNo ? (files ?? []) : undefined}
-              isFilesLoading={isFilesLoading}
-              isFilesError={isFilesError}
-            />
-          </Page.Content>
-        </Page.Section>
+      <Page.Root>
+        <Page.Header title="전체 공지" backTo={communityPath.noticeList()} />
+        <PostDetailView
+          post={data}
+          isLoading={isLoading}
+          isError={isError}
+          category="전체 공지"
+          getPostPath={communityPath.noticeDetail}
+          files={fileGroupNo ? (files ?? []) : undefined}
+          isFilesLoading={isFilesLoading}
+          isFilesError={isFilesError}
+        />
       </Page.Root>
     </>
   );

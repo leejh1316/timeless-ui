@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { CloudUpload } from "lucide-react";
 import { useRef, useState } from "react";
 
@@ -11,17 +12,17 @@ const FileUploadArea = ({ onFileSelect, label = "과제 및 첨부파일" }: Fil
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDragOver = (e: React.DragEvent<HTMLButtonElement>) => {
     e.preventDefault();
     setIsDragging(true);
   };
 
-  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDragLeave = (e: React.DragEvent<HTMLButtonElement>) => {
     e.preventDefault();
     setIsDragging(false);
   };
 
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDrop = (e: React.DragEvent<HTMLButtonElement>) => {
     e.preventDefault();
     setIsDragging(false);
     const files = e.dataTransfer.files;
@@ -35,38 +36,37 @@ const FileUploadArea = ({ onFileSelect, label = "과제 및 첨부파일" }: Fil
     if (files && files.length > 0) {
       onFileSelect(files[0]);
     }
+    // 같은 파일을 다시 골라도 change 이벤트가 나도록 값을 비워요.
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
   };
 
-  const handleClick = () => {
-    fileInputRef.current?.click();
-  };
-
   return (
     <div>
-      <label className="mb-2 block text-sm font-semibold text-gray-500">{label}</label>
+      <div className="text-body-2 mb-3 font-medium text-text-main">{label}</div>
       <input type="file" ref={fileInputRef} className="hidden" onChange={handleFileChange} />
-      <div
-        className={`cursor-pointer rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
-          isDragging
-            ? "border-teal-600 bg-teal-50"
-            : "border-gray-200 bg-gray-50 hover:border-teal-600 hover:bg-teal-50"
-        }`}
+      <button
+        type="button"
+        className={clsx(
+          "pressable group flex w-full cursor-pointer flex-col items-center rounded-lg border border-dashed px-5 py-6 text-center [--press-scale:0.98]",
+          isDragging ? "scale-[1.02] border-control-main bg-brand-subtle" : "border-icon-xsmall bg-bg-light hover:border-control-main hover:bg-brand-subtle",
+        )}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        onClick={handleClick}
+        onClick={() => fileInputRef.current?.click()}
       >
-        <CloudUpload className="mx-auto mb-2 text-gray-400" size={24} />
-        <div className="text-sm text-gray-500">
-          여기로 파일을 드래그하거나 클릭하여 업로드하세요
-        </div>
-        <div className="mt-3 inline-block rounded-md border border-gray-200 bg-white px-4 py-1.5 text-[13px] font-semibold text-gray-900">
+        <CloudUpload
+          size={24}
+          strokeWidth={1.5}
+          className={clsx("ease-spring transition-transform duration-500 group-hover:-translate-y-1", isDragging ? "-translate-y-1 text-icon-brand" : "text-icon-info")}
+        />
+        <span className="text-body-2 mt-2 text-text-sub">파일을 끌어다 놓거나 눌러서 골라주세요</span>
+        <span className="mt-3 inline-flex h-8 items-center rounded-md border border-control-line bg-control-white px-3 text-[13px] font-medium text-control-black">
           파일 찾기
-        </div>
-      </div>
+        </span>
+      </button>
     </div>
   );
 };

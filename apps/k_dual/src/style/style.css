@@ -1,81 +1,286 @@
 @import "tailwindcss";
 
 @import "./animate.css";
-@theme {
-  --font-pretendard: "Pretendard Variable";
 
-  --color-primary-50: var(--color-teal-50);
-  --color-primary-100: var(--color-teal-100);
-  --color-primary-200: var(--color-teal-200);
-  --color-primary-300: var(--color-teal-300);
-  --color-primary-400: var(--color-teal-400);
-  --color-primary-500: var(--color-teal-500);
-  --color-primary-600: var(--color-teal-600);
-  --color-primary-700: var(--color-teal-700);
-  --color-primary-800: var(--color-teal-800);
-  --color-primary-900: var(--color-teal-900);
+/*
+ * MyDesignSystem 토큰이에요. 기본 팔레트, 반경, 그림자, 블러는 비우고 토큰만 남겨서
+ * 디자인 시스템에 없는 값(gray-500, rounded-3xl, shadow-md 등)은 클래스가 만들어지지 않아요.
+ */
+@theme static {
+  --font-pretendard:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI",
+    "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
 
-  --color-secondary-50: var(--color-orange-50);
-  --color-secondary-100: var(--color-orange-100);
-  --color-secondary-200: var(--color-orange-200);
-  --color-secondary-300: var(--color-orange-300);
-  --color-secondary-400: var(--color-orange-400);
-  --color-secondary-500: var(--color-orange-500);
-  --color-secondary-600: var(--color-orange-600);
-  --color-secondary-700: var(--color-orange-700);
-  --color-secondary-800: var(--color-orange-800);
-  --color-secondary-900: var(--color-orange-900);
+  /* weight-regular, weight-medium, weight-semibold 3가지만 써요. */
+  --font-weight-*: initial;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
 
-  --color-danger-50: var(--color-red-50);
-  --color-danger-100: var(--color-red-100);
-  --color-danger-200: var(--color-red-200);
-  --color-danger-300: var(--color-red-300);
-  --color-danger-400: var(--color-red-400);
-  --color-danger-500: var(--color-red-500);
-  --color-danger-600: var(--color-red-600);
-  --color-danger-700: var(--color-red-700);
-  --color-danger-800: var(--color-red-800);
-  --color-danger-900: var(--color-red-900);
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #111111;
 
-  --color-warning-50: var(--color-rose-50);
-  --color-warning-100: var(--color-rose-100);
-  --color-warning-200: var(--color-rose-200);
-  --color-warning-300: var(--color-rose-300);
-  --color-warning-400: var(--color-rose-400);
-  --color-warning-500: var(--color-rose-500);
-  --color-warning-600: var(--color-rose-600);
-  --color-warning-700: var(--color-rose-700);
-  --color-warning-800: var(--color-rose-800);
-  --color-warning-900: var(--color-rose-900);
+  /* 브랜드. 메인은 흰색 위 대비 5.47:1이에요. */
+  --color-brand-main: #0f766e;
+  --color-brand-sub-1: #14b8a6;
+  --color-brand-sub-2: #0b4f4a;
+  --color-brand-subtle: #e0f2f1;
 
-  --color-info-50: var(--color-sky-50);
-  --color-info-100: var(--color-sky-100);
-  --color-info-200: var(--color-sky-200);
-  --color-info-300: var(--color-sky-300);
-  --color-info-400: var(--color-sky-400);
-  --color-info-500: var(--color-sky-500);
-  --color-info-600: var(--color-sky-600);
-  --color-info-700: var(--color-sky-700);
-  --color-info-800: var(--color-sky-800);
-  --color-info-900: var(--color-sky-900);
+  --color-text-brand: var(--color-brand-main);
+  --color-text-main: #111111;
+  --color-text-white: #ffffff;
+  --color-text-sub: #505050;
+  --color-text-info: #767676;
+  --color-text-disabled: #999999;
+
+  --color-icon-brand: var(--color-brand-main);
+  --color-icon-main: #2a2a37;
+  --color-icon-white: #ffffff;
+  --color-icon-sub: #545461;
+  --color-icon-info: #81818d;
+  --color-icon-disabled: #a5a5af;
+  --color-icon-xsmall: #d1d1dd;
+
+  --color-line-white: #ffffff;
+  --color-line-light: #f1f1f5;
+  --color-line-regular: #e5e5ec;
+  --color-line-black: #111111;
+
+  --color-bg-white: #ffffff;
+  --color-bg-black: #111111;
+  --color-bg-light: #f7f7fb;
+  --color-bg-regular: #f1f1f5;
+
+  --color-control-main: var(--color-brand-main);
+  --color-control-white: #ffffff;
+  --color-control-black: #111111;
+  --color-control-bg: #f1f1f5;
+  --color-control-bg-hover: #ebebf2;
+  --color-control-line: #e5e5ec;
+  --color-control-disabled: #f1f1f5;
+
+  --color-state-error: #d32f2f;
+  --color-state-success: #00c853;
+  --color-state-warning: #fbc02d;
+
+  /* 시스템 팔레트 중 컬러 뱃지(50 면, 900 글자)에 쓰는 값만 가져왔어요. red만 700이에요. */
+  --color-red-50: #ffebee;
+  --color-red-700: #d32f2f;
+  --color-red-a100: #ff8a80;
+  --color-orange-50: #fff3e0;
+  --color-orange-900: #e65100;
+  --color-deep-orange-50: #fbe9e7;
+  --color-deep-orange-900: #bf360c;
+  --color-blue-50: #e3f2fd;
+  --color-blue-900: #0d47a1;
+  --color-teal-50: #e0f2f1;
+  --color-teal-900: #004d40;
+  --color-purple-50: #f3e5f5;
+  --color-purple-900: #4a148c;
+
+  --color-alpha-black-2: rgb(17 17 17 / 0.02);
+  --color-alpha-black-5: rgb(17 17 17 / 0.05);
+  --color-alpha-black-10: rgb(17 17 17 / 0.1);
+  --color-alpha-black-20: rgb(17 17 17 / 0.2);
+  --color-alpha-black-60: rgb(17 17 17 / 0.6);
+  --color-alpha-black-70: rgb(17 17 17 / 0.7);
+  --color-alpha-white-10: rgb(255 255 255 / 0.1);
+  --color-alpha-white-15: rgb(255 255 255 / 0.15);
+  --color-alpha-white-20: rgb(255 255 255 / 0.2);
+  --color-alpha-white-70: rgb(255 255 255 / 0.7);
+  --color-alpha-white-85: rgb(255 255 255 / 0.85);
+
+  --radius-*: initial;
+  --radius-xs: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+
+  /* 한 화면에서 방향을 섞지 않도록 기본 그림자만 써요. */
+  --shadow-*: initial;
+  --shadow-10: 1px 1px 2px 0 rgb(17 17 17 / 0.1);
+  --shadow-13: 2px 4px 12px 0 rgb(17 17 17 / 0.13);
+  --shadow-16: 0 8px 20px 0 rgb(0 20 55 / 0.16);
+  --shadow-top-8: 1px 2px 8px 0 rgb(17 17 17 / 0.08);
+  --shadow-gnb: 0 5px 10px 0 rgb(17 17 17 / 0.06);
+  --shadow-select: 0 3px 12px 0 rgb(0 20 55 / 0.12);
+  --shadow-icon-card: 0 0 12px 0 rgb(0 0 0 / 0.03);
+
+  --blur-*: initial;
+  --blur-6: 3px;
+  --blur-8: 4px;
+  --blur-10: 5px;
+  --blur-30: 25px;
+
+  /* 600px 이상에서 좌우 마진을 32px(mo-margin-large)로 늘려요. md(768px)는 breakpoint-pc와 같아요. */
+  --breakpoint-tab: 600px;
+}
+
+/*
+ * 타이포그래피 계층. 768px 미만은 Mobile 값, 이상은 PC 값이에요.
+ * Caption은 두 값이 같아요.
+ */
+@utility text-headline-1 {
+  font-size: 2rem;
+  line-height: 1.3;
+  @media (width >= 48rem) {
+    font-size: 3rem;
+  }
+}
+@utility text-headline-2 {
+  font-size: 1.75rem;
+  line-height: 1.4;
+  @media (width >= 48rem) {
+    font-size: 2.5rem;
+  }
+}
+@utility text-headline-3 {
+  font-size: 1.5rem;
+  line-height: 1.4;
+  @media (width >= 48rem) {
+    font-size: 2rem;
+  }
+}
+@utility text-headline-4 {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  @media (width >= 48rem) {
+    font-size: 1.75rem;
+  }
+}
+@utility text-headline-5 {
+  font-size: 1.125rem;
+  line-height: 1.4;
+  @media (width >= 48rem) {
+    font-size: 1.5rem;
+  }
+}
+@utility text-headline-6 {
+  font-size: 1rem;
+  line-height: 1.4;
+  @media (width >= 48rem) {
+    font-size: 1.25rem;
+  }
+}
+@utility text-title-1 {
+  font-size: 1.5rem;
+  line-height: 1.4;
+  @media (width >= 48rem) {
+    font-size: 2rem;
+  }
+}
+@utility text-title-2 {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  @media (width >= 48rem) {
+    font-size: 1.75rem;
+  }
+}
+@utility text-title-3 {
+  font-size: 1.125rem;
+  line-height: 1.4;
+  @media (width >= 48rem) {
+    font-size: 1.5rem;
+  }
+}
+@utility text-title-4 {
+  font-size: 1rem;
+  line-height: 1.4;
+  @media (width >= 48rem) {
+    font-size: 1.25rem;
+  }
+}
+@utility text-title-5 {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  @media (width >= 48rem) {
+    font-size: 1.125rem;
+  }
+}
+@utility text-body-1 {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  @media (width >= 48rem) {
+    font-size: 1rem;
+  }
+}
+@utility text-body-2 {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  @media (width >= 48rem) {
+    font-size: 0.9375rem;
+  }
+}
+@utility text-body-3 {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  @media (width >= 48rem) {
+    font-size: 0.875rem;
+  }
+}
+@utility text-body-4 {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  @media (width >= 48rem) {
+    font-size: 0.8125rem;
+  }
+}
+@utility text-caption-1 {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+@utility text-caption-2 {
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+@utility text-caption-3 {
+  font-size: 0.6875rem;
+  line-height: 1.45;
+}
+
+/* 화면 좌우 마진. 320~430px는 20px, 600px 이상은 32px이에요. */
+@utility px-screen {
+  padding-inline: 20px;
+  @media (width >= 600px) {
+    padding-inline: 32px;
+  }
+}
+
+/* iOS 홈 인디케이터 영역만큼 아래를 띄워요. */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+  /* 스크롤바 자리를 항상 비워 둬요. 내용이 짧은 화면이나 팝업이 열린 화면에서 본문이 좌우로 밀리지 않아요. */
+  scrollbar-gutter: stable;
+}
+
+/* 팝업이 스크롤을 잠그면 스크롤바는 사라지고 비워 둔 자리만 남아요. 그 자리는 딤 레이어가 덮지 못해서, 같은 어둡기로 칠해 한 면처럼 보이게 해요. */
+html:has(> body[style*="overflow: hidden"]) {
+  background-color: color-mix(in srgb, var(--color-bg-light), rgb(17 17 17) 60%);
+  transition: background-color 200ms;
 }
 
 body {
-  font-family:
-    var(--font-pretendard),
-    Pretendard,
-    -apple-system,
-    BlinkMacSystemFont,
-    system-ui,
-    Roboto,
-    "Helvetica Neue",
-    "Segoe UI",
-    "Apple SD Gothic Neo",
-    "Noto Sans KR",
-    "Malgun Gothic",
-    "Apple Color Emoji",
-    "Segoe UI Emoji",
-    "Segoe UI Symbol",
-    sans-serif;
+  /* 팝업이 스크롤을 잠글 때 라이브러리가 스크롤바 폭만큼 넣는 인라인 padding을 막아요. 스크롤바 자리는 html의 scrollbar-gutter가 이미 지키고 있어서, padding까지 들어가면 본문이 그만큼 밀려요. */
+  padding-inline: 0 !important;
+  font-family: var(--font-pretendard);
+  /* tracking-ko. 모든 계층에 적용해요. */
+  letter-spacing: -0.025em;
+  color: var(--color-text-main);
+  background-color: var(--color-bg-light);
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
 }
+
+:focus-visible {
+  outline: 2px solid var(--color-control-black);
+  outline-offset: 2px;
+}
+
 @custom-variant dark (&:is(.dark *));

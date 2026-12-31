@@ -37,7 +37,7 @@ const PostContent = ({ html }: { html: string }) => {
   const sanitized = useMemo(() => sanitizePostHtml(html), [html]);
   return (
     <div
-      className="[&_a]:text-primary-600 overflow-x-auto text-[15px] leading-relaxed break-words text-gray-800 [&_a]:underline [&_img]:h-auto [&_img]:max-w-full [&_li]:ml-5 [&_ol]:list-decimal [&_p]:min-h-[1em] [&_table]:border-collapse [&_td]:border [&_td]:border-gray-200 [&_td]:p-2 [&_th]:border [&_th]:border-gray-200 [&_th]:p-2 [&_ul]:list-disc"
+      className="text-body-1 overflow-x-auto leading-[1.7]! break-words text-text-main [&_a]:text-text-brand [&_a]:underline [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-md [&_li]:ml-5 [&_ol]:list-decimal [&_p]:min-h-[1em] [&_table]:border-collapse [&_td]:border [&_td]:border-line-regular [&_td]:p-2 [&_th]:border [&_th]:border-line-regular [&_th]:bg-bg-light [&_th]:p-2 [&_ul]:list-disc"
       dangerouslySetInnerHTML={{ __html: sanitized }}
     />
   );

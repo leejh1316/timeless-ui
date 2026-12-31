@@ -1,5 +1,4 @@
 import { TrainingInfo } from "@src/api/schema/lms/lms-detail";
-import { Card } from "@src/components/base/Card";
 import { Select } from "@src/components/base/Select";
 import { useNavigate, useParams } from "react-router";
 
@@ -18,20 +17,15 @@ const CurriculumSelect = ({ traningData }: CurriculumSelectProps) => {
         navigate(`/learning-log/${params.id}/detail/${value}`, { viewTransition: true });
       }}
     >
-      <Select.Trigger className="rounded-xl! hover:bg-gray-50! w-full border border-gray-200">
-        <Select.Value placeholder="훈련선택" className="truncate whitespace-nowrap" />
+      <Select.Trigger className="w-full font-semibold" aria-label="주차 선택">
+        <Select.Value placeholder="주차를 선택해주세요" className="truncate whitespace-nowrap" />
         <Select.Icon />
       </Select.Trigger>
       <Select.Portal>
-        <Select.View>
-          <Select.Content className="max-w-xs md:max-w-[unset]">
+        <Select.View className="z-[60]">
+          <Select.Content className="max-w-[calc(100vw-40px)]">
             {traningData.inningList.map((inning) => (
-              <Select.Item
-                key={inning.value}
-                textValue={inning.label}
-                value={inning.value}
-                className="text-sm!"
-              >
+              <Select.Item key={inning.value} textValue={inning.label} value={inning.value}>
                 {inning.label}
               </Select.Item>
             ))}

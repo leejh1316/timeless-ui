@@ -18,20 +18,20 @@ const CommunityTabs = ({ active }: { active: CommunityTab }) => {
       value={active}
       onValueChange={(value) => {
         const next = tabs.find((tab) => tab.key === value);
-        if (next && next.key !== active) navigate(next.to);
+        if (next && next.key !== active) navigate(next.to, { viewTransition: true });
       }}
     >
-      <Tabs.List aria-label="커뮤니티 메뉴" className="relative flex gap-4 border-b border-gray-100 px-5 md:gap-6 md:px-8">
+      <Tabs.List aria-label="커뮤니티 메뉴" className="relative flex gap-5 border-b border-line-regular">
         {tabs.map((tab) => (
           <Tabs.Trigger
             key={tab.key}
             value={tab.key}
-            className="data-[active=true]:text-primary-600 cursor-pointer pb-2 text-sm font-semibold text-gray-400 transition-colors hover:text-gray-600"
+            className="pressable h-12 cursor-pointer text-[15px] font-medium text-text-info hover:text-text-sub data-[active=true]:font-semibold data-[active=true]:text-text-main"
           >
             {tab.label}
           </Tabs.Trigger>
         ))}
-        <Tabs.Indicator className="bg-primary-500 absolute bottom-0 -ml-1 box-content h-0.5 rounded-full px-1 transition-all" />
+        <Tabs.Indicator className="ease-spring-soft absolute -bottom-px h-0.5 bg-line-black transition-[left,width] duration-500" />
       </Tabs.List>
     </Tabs.Root>
   );

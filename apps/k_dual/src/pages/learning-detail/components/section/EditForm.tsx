@@ -1,24 +1,36 @@
+import { useLmsFileDelete, useLmsSave } from "@src/api/endpoints/lms";
 import { LmsLearningDetail } from "@src/api/schema/lms/lms-detail";
-import { Skeleton } from "@src/components/base/Skeleton";
-import clsx from "clsx";
-import { Card } from "@src/components/base/Card";
-import { AlertDialog, Input, Textarea } from "@timeless-ui/react";
-import { useEffect, useRef, useState } from "react";
-import DatePickerInput from "../input/DatePickerInput";
-import { Delete, FileArchive, SquarePen, Trash, Trash2 } from "lucide-react";
 import { Button } from "@src/components/base/Button";
+import { Card } from "@src/components/base/Card";
+import { ConfirmDialog } from "@src/components/base/ConfirmDialog";
+import { FileRow } from "@src/components/base/FileRow";
+import { Skeleton } from "@src/components/base/Skeleton";
+import BottomBar from "@src/components/layout/BottomBar";
+import { Page } from "@src/components/layout/Page";
+import { useToastStore } from "@src/store/useToastStore";
+import { Textarea } from "@timeless-ui/react";
+import clsx from "clsx";
 import { format, isValid } from "date-fns";
 import { ko } from "date-fns/locale";
-import FileUploadArea from "../input/FileUploadArea";
+import { Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router";
-import { Label } from "@src/components/base/Label";
-import { useLmsFileDelete, useLmsSave } from "@src/api/endpoints/lms";
-import { useToastStore } from "@src/store/useToastStore";
+import DatePickerInput from "../input/DatePickerInput";
+import FileUploadArea from "../input/FileUploadArea";
 
 interface EditFormProps {
   /** 아직 불러오는 중이면 undefined예요. 폼은 먼저 그려두고, 도착하면 내용을 채워요. */
   detail?: LmsLearningDetail;
 }
+
+const FORM_ID = "learning-detail-form";
+
+const textareaStyle = clsx(
+  "w-full resize-none rounded-md border border-control-line bg-control-white px-4 py-3 text-[14px] leading-[1.6] text-text-main outline-none",
+  "transition-[border-color,box-shadow] duration-200 placeholder:text-text-disabled hover:border-icon-disabled",
+  "focus:border-control-main focus:shadow-[0_0_0_1px_var(--color-control-main)]",
+  "disabled:bg-control-disabled disabled:text-text-sub disabled:hover:border-control-line",
+);
 
 // week -> inningId
 const EditForm = ({ detail }: EditFormProps) => {
@@ -68,19 +80,18 @@ const EditForm = ({ detail }: EditFormProps) => {
         lmsId: params.id!,
         week: params.week!,
       });
-      addToast({
-        status: "success",
-        title: "저장 완료",
-        description: "학습활동서가 저장되었습니다.",
-      });
+      addToast({ status: "success", title: "학습활동서를 저장했어요" });
       setFileState(null);
     } catch (error) {
-      addToast({
-        status: "error",
-        title: "저장 실패",
-        description: "학습활동서 저장에 실패했습니다.",
-      });
+      addToast({ status: "error", title: "학습활동서를 저장하지 못했어요", description: "잠시 후 다시 시도해주세요." });
     }
+  };
+
+  const handleDeleteFile = (fileId: string) => {
+    // 파일 행은 캐시에서 바로 사라지므로, 응답을 기다리지 않고 다이얼로그를 닫아요.
+    deleteFile(fileId)
+      .then(() => addToast({ status: "success", title: "파일을 삭제했어요" }))
+      .catch(() => addToast({ status: "error", title: "파일을 삭제하지 못했어요", description: "잠시 후 다시 시도해주세요." }));
   };
 
   const isLoading = isSaving || isDeleting;
@@ -90,191 +101,128 @@ const EditForm = ({ detail }: EditFormProps) => {
   const parsedDate = new Date(formState.date);
   const hasValidDate = isValid(parsedDate);
   const selectedDate = hasValidDate ? parsedDate : new Date();
-  const fieldPlaceholder = (placeholder: string) => (detail ? placeholder : "불러오는 중입니다...");
+  const fieldPlaceholder = (placeholder: string) => (detail ? placeholder : "불러오고 있어요");
+
+  const saveButton = (className?: string) => (
+    <Button type="submit" form={FORM_ID} variant="primary" size="lg" disabled={!isFilled} loading={isSaving} className={className}>
+      저장
+    </Button>
+  );
 
   return (
-    <Card.Root className="w-full p-5 md:p-6">
-      <Card.Header>
-        <Card.Title className="flex items-center">
-          <SquarePen size={18} className="text-primary-600 mr-2" />
-          활동 내용 작성
-        </Card.Title>
-      </Card.Header>
-      <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
-        <div className="flex flex-col gap-1">
-          <span className="text-sm font-medium text-gray-600">훈련 일자</span>
-          {hasValidDate || isFilled ? (
-            <DatePickerInput
-              disabled={isApproved}
-              value={selectedDate}
-              defaultDisplayDate={selectedDate}
-              onValueChange={(date) => {
-                setFormState((prev) => ({
-                  ...prev,
-                  date: format(date, "yyyy-MM-dd", { locale: ko }),
-                }));
-              }}
-            />
-          ) : (
-            <Skeleton className="h-[49px] w-full max-w-[220px] rounded-xl" />
+    <Page.Section title="활동 내용">
+      <Card.Root className="p-5 md:p-6">
+        <form id={FORM_ID} className="flex flex-col gap-7" onSubmit={handleSubmit}>
+          {isApproved && (
+            <p className="text-body-3 animate-pop rounded-md bg-brand-subtle px-4 py-3 text-text-main">승인받은 학습활동서예요. 내용은 볼 수만 있어요.</p>
           )}
-        </div>
-
-        <Textarea.Root
-          value={formState.content}
-          onValueChange={(value) => {
-            setFormState((prev) => ({ ...prev, content: value }));
-          }}
-        >
-          <div className="mb-2 flex justify-between">
-            <Textarea.Label className="text-sm font-medium text-gray-700">활동 내용</Textarea.Label>
-            <div className="text-xs text-gray-500">
-              <Textarea.Count /> / 800
-            </div>
-          </div>
-          <Textarea.Field
-            disabled={isFieldDisabled}
-            maxLength={800}
-            className={clsx(
-              "focus-visible:ring-primary-600 min-h-[300px] w-full resize-none rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 text-[15px] leading-[1.6em] text-gray-900 ring ring-transparent outline-none md:min-h-[450px]",
-              !detail && "animate-pulse",
+          <div>
+            <div className="text-body-2 mb-3 font-medium text-text-main">훈련 일자</div>
+            {hasValidDate || isFilled ? (
+              <DatePickerInput
+                disabled={isApproved}
+                value={selectedDate}
+                defaultDisplayDate={selectedDate}
+                onValueChange={(date) => {
+                  setFormState((prev) => ({
+                    ...prev,
+                    date: format(date, "yyyy-MM-dd", { locale: ko }),
+                  }));
+                }}
+              />
+            ) : (
+              <Skeleton className="h-12 w-full max-w-[220px]" />
             )}
-            placeholder={fieldPlaceholder("활동 내용을 입력해주세요.")}
-          />
-        </Textarea.Root>
-
-        <Textarea.Root
-          value={formState.impression}
-          onValueChange={(value) => {
-            setFormState((prev) => ({ ...prev, impression: value }));
-          }}
-        >
-          <div className="mb-2 flex justify-between">
-            <Textarea.Label className="text-sm font-medium text-gray-700">소감</Textarea.Label>
-            <div className="text-xs text-gray-500">
-              <Textarea.Count /> / 200
-            </div>
           </div>
-          <Textarea.Field
-            disabled={isFieldDisabled}
-            maxLength={200}
-            className={clsx(
-              "focus-visible:ring-primary-600 min-h-[130px] w-full resize-none rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 text-[15px] leading-[1.6em] text-gray-900 ring ring-transparent outline-none",
-              !detail && "animate-pulse",
-            )}
-            placeholder={fieldPlaceholder("소감을 작성해주세요.")}
-          />
-        </Textarea.Root>
 
-        {hasTask && !hasUploadedFile && !fileState && <FileUploadArea onFileSelect={(file) => setFileState(file)} />}
-
-        {file?.link && (
-          <div className="flex gap-x-2">
-            <Button
-              disabled={isLoading}
-              className="w-full grow overflow-hidden rounded-lg bg-gray-50 hover:bg-gray-100"
-              onClick={() => {
-                window.location.href = `/kdual/${file.link}`;
-              }}
-            >
-              <div className="flex items-center justify-between px-4 py-3">
-                <div className="flex items-center gap-2.5 truncate text-sm font-medium whitespace-nowrap text-gray-900">
-                  <FileArchive className="shrink-0 text-gray-500" size={16} />
-                  {file.label}
-                </div>
-
-                <Label color="primary">다운로드</Label>
+          <Textarea.Root
+            value={formState.content}
+            onValueChange={(value) => {
+              setFormState((prev) => ({ ...prev, content: value }));
+            }}
+          >
+            <div className="mb-3 flex items-baseline justify-between">
+              <Textarea.Label className="text-body-2 font-medium text-text-main">활동 내용</Textarea.Label>
+              <div className="text-caption-2 text-text-info tabular-nums">
+                <Textarea.Count /> / 800
               </div>
-            </Button>
-            <AlertDialog.Root>
-              <AlertDialog.Trigger asChild hidden={isApproved}>
-                <Button
-                  className="bg-danger-50! hover:bg-danger-100! text-danger-600! flex w-12 min-w-0 shrink-0 items-center justify-center rounded-lg px-3"
-                  disabled={isLoading || isApproved}
-                  loading={isDeleting}
-                  color="danger"
-                  spinnerColor="danger"
-                >
-                  <Trash2 size={16} />
-                </Button>
-              </AlertDialog.Trigger>
-              <AlertDialog.Portal>
-                <AlertDialog.Overlay className="inset-0 z-[1000] bg-black/50 transition-opacity data-[status=close]:opacity-0 data-[status=open]:opacity-100" />
-                <AlertDialog.Content className="fixed top-1/2 left-1/2 -translate-1/2">
-                  <Card.Root className="w-screen max-w-xs p-6 md:max-w-md">
-                    <Card.Header>
-                      <Card.Title>파일 삭제</Card.Title>
-                    </Card.Header>
-                    <div className="mb-4 text-gray-800">
-                      정말로
-                      <span className="bg-danger-100 text-danger-500 mx-1 rounded-md px-1 py-1 font-medium">{file.label}</span> 파일을
-                      삭제하시겠습니까?
-                    </div>
-                    <div className="flex justify-end gap-2">
-                      <AlertDialog.Cancel asChild>
-                        <Button className="rounded-lg px-4 py-2 text-sm font-medium hover:bg-gray-100">취소</Button>
-                      </AlertDialog.Cancel>
-                      <AlertDialog.Action asChild>
-                        <Button
-                          className="bg-danger-100 hover:bg-danger-200 text-danger-600 rounded-lg px-4 py-2 text-sm font-medium"
-                          loading={isDeleting}
-                          spinnerColor="danger"
-                          onClick={() => {
-                            // 파일 행은 캐시에서 바로 사라지므로, 응답을 기다리지 않고 다이얼로그를 닫아요.
-                            deleteFile(file.fileId)
-                              .then(() => {
-                                addToast({
-                                  status: "success",
-                                  title: "파일 삭제",
-                                  description: "파일이 삭제되었습니다.",
-                                });
-                              })
-                              .catch(() => {
-                                addToast({
-                                  status: "error",
-                                  title: "파일 삭제 실패",
-                                  description: "파일 삭제에 실패했습니다.",
-                                });
-                              });
-                          }}
-                        >
-                          삭제
-                        </Button>
-                      </AlertDialog.Action>
-                    </div>
-                  </Card.Root>
-                </AlertDialog.Content>
-              </AlertDialog.Portal>
-            </AlertDialog.Root>
-          </div>
-        )}
-
-        {fileState && (
-          <Button className="rounded-lg bg-gray-50 hover:bg-gray-100" onClick={() => setFileState(null)}>
-            <div className="flex items-center justify-between px-4 py-3">
-              <div className="flex items-center gap-2.5 text-sm font-medium text-gray-900">
-                <FileArchive className="text-gray-500" size={16} />
-                {fileState.name}
-              </div>
-
-              <Label color="danger">삭제</Label>
             </div>
-          </Button>
-        )}
-        {!isApproved && (
-          <div className="flex justify-end gap-2">
-            <Button
-              type="submit"
-              disabled={!isFilled}
-              loading={isSaving}
-              className="bg-primary-600 hover:bg-primary-700 w-full rounded-lg px-4 py-3 text-sm font-medium text-white md:w-auto md:py-2"
-            >
-              저장
-            </Button>
-          </div>
-        )}
-      </form>
-    </Card.Root>
+            <Textarea.Field
+              disabled={isFieldDisabled}
+              maxLength={800}
+              className={clsx(textareaStyle, "min-h-[300px] md:min-h-[420px]", !detail && "animate-pulse")}
+              placeholder={fieldPlaceholder("이번 주에 한 활동을 적어주세요")}
+            />
+          </Textarea.Root>
+
+          <Textarea.Root
+            value={formState.impression}
+            onValueChange={(value) => {
+              setFormState((prev) => ({ ...prev, impression: value }));
+            }}
+          >
+            <div className="mb-3 flex items-baseline justify-between">
+              <Textarea.Label className="text-body-2 font-medium text-text-main">소감</Textarea.Label>
+              <div className="text-caption-2 text-text-info tabular-nums">
+                <Textarea.Count /> / 200
+              </div>
+            </div>
+            <Textarea.Field
+              disabled={isFieldDisabled}
+              maxLength={200}
+              className={clsx(textareaStyle, "min-h-[130px]", !detail && "animate-pulse")}
+              placeholder={fieldPlaceholder("활동하면서 느낀 점을 적어주세요")}
+            />
+          </Textarea.Root>
+
+          {hasTask && !hasUploadedFile && !fileState && <FileUploadArea onFileSelect={(file) => setFileState(file)} />}
+
+          {file?.link && (
+            <div>
+              <div className="text-body-2 mb-3 font-medium text-text-main">과제 및 첨부파일</div>
+              <div className="flex gap-2">
+                <FileRow
+                  name={file.label}
+                  actionLabel="다운로드"
+                  disabled={isLoading}
+                  onClick={() => {
+                    window.location.href = `/kdual/${file.link}`;
+                  }}
+                />
+                {!isApproved && (
+                  <ConfirmDialog
+                    title="파일을 삭제할까요?"
+                    description={
+                      <>
+                        <span className="font-medium break-all text-text-main">{file.label}</span> 파일을 삭제해요. 삭제한 파일은 되돌릴 수 없어요.
+                      </>
+                    }
+                    confirmLabel="삭제"
+                    destructive
+                    onConfirm={() => handleDeleteFile(file.fileId)}
+                    trigger={
+                      <Button variant="danger" size="lg" aria-label="파일 삭제" className="w-12 min-w-0! shrink-0 px-0!" disabled={isLoading} loading={isDeleting}>
+                        <Trash2 size={20} strokeWidth={1.5} />
+                      </Button>
+                    }
+                  />
+                )}
+              </div>
+            </div>
+          )}
+
+          {fileState && (
+            <div>
+              <div className="text-body-2 mb-3 font-medium text-text-main">과제 및 첨부파일</div>
+              <FileRow name={fileState.name} actionLabel="선택 취소" actionColor="danger" onClick={() => setFileState(null)} />
+            </div>
+          )}
+
+          {!isApproved && <div className="hidden justify-end md:flex">{saveButton("min-w-[120px]")}</div>}
+        </form>
+      </Card.Root>
+      {!isApproved && <BottomBar>{saveButton("flex-1")}</BottomBar>}
+    </Page.Section>
   );
 };
 

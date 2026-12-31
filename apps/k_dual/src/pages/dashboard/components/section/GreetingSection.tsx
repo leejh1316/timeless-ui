@@ -1,18 +1,22 @@
-import clsx from "clsx";
-
 interface GreetingSectionProps {
   userName: string;
+  /** 0이면 진행 중인 주차가 없다는 뜻이라 주차 문구를 빼요. */
   currentWeek: number;
 }
 const GreetingSection = ({ currentWeek, userName }: GreetingSectionProps) => {
   return (
-    <div className="flex-col">
-      <h1 className={clsx("mb-2 text-2xl font-light text-gray-600", "md:text-4xl")}>
-        안녕하세요, <span className="font-bold text-gray-900">{userName}</span>님
+    <div className="animate-rise pt-4 md:pt-8">
+      <h1 className="text-headline-4 font-semibold break-keep text-text-main">
+        {userName}님,
+        <br />
+        {currentWeek > 0 ? (
+          <>
+            <span className="text-text-brand">{currentWeek}주차</span> 학습을 이어가 볼까요?
+          </>
+        ) : (
+          "오늘도 반가워요"
+        )}
       </h1>
-      <p className={clsx("text-sm text-gray-600", "md:text-base")}>
-        오늘도 힘찬 하루 되세요. {currentWeek}주차 과정이 진행 중입니다.
-      </p>
     </div>
   );
 };
